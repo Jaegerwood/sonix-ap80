@@ -264,15 +264,100 @@ static bool load(const char *path) {
 }
 
 #ifdef SONIX_INTERNAL
-// Whole file into `buf`; -1 when it cannot be read or is larger than `cap`.
-static long slurp(const char *path, char *buf, size_t cap) {
+// Whether `a` and `b` hold the same bytes, read a block at a time.
+static bool same_file(const char *a, const char *b) {
+	struct stat sa, sb;
+	if (stat(a, &sa) != 0 || stat(b, &sb) != 0 || sa.st_size != sb.st_size) {
+		return false;
+	}
+	FILE *fa = fopen(a, "rb"), *fb = fopen(b, "rb");
+	bool same = fa && fb;
+	static unsigned char ba[16384], bb[16384];
+	while (same) {
+		size_t na = fread(ba, 1, sizeof(ba), fa), nb = fread(bb, 1, sizeof(bb), fb);
+		if (na != nb || memcmp(ba, bb, na) != 0) {
+			same = false;
+		} else if (na == 0) {
+			break;
+		}
+	}
+	if (fa) {
+		fclose(fa);
+	}
+	if (fb) {
+		fclose(fb);
+	}
+	wipe(ba, sizeof(ba));
+	wipe(bb, sizeof(bb));
+	return same;
+}
+
+// <card_root>/<name> to `dest` (through dest.tmp and a rename), when it is
+// there, at most `max_bytes`, accepted by `check` and not the same as `dest`
+// already. True when a new copy was made.
+static bool import_one(const char *card_root, const char *name, const char *dest, long max_bytes, mode_t mode,
+					   bool (*check)(const char *path)) {
+	char src[512], tmp[512];
+	snprintf(src, sizeof(src), "%s/%s", card_root, name);
+	snprintf(tmp, sizeof(tmp), "%s.tmp", dest);
+	struct stat st;
+	if (stat(src, &st) != 0 || !S_ISREG(st.st_mode) || st.st_size <= 0) {
+		return false;
+	}
+	if (st.st_size > max_bytes) {
+		printf("streamkeys: %s is %lld bytes, ignored\n", src, (long long)st.st_size);
+		return false;
+	}
+	if ((check && !check(src)) || same_file(src, dest)) {
+		return false;
+	}
+	mkdir("/usr/data/sonix", 0755);
+	FILE *in = fopen(src, "rb"), *out = fopen(tmp, "wb");
+	bool ok = in && out;
+	static unsigned char buf[16384];
+	size_t n;
+	while (ok && (n = fread(buf, 1, sizeof(buf), in)) > 0) {
+		ok = fwrite(buf, 1, n, out) == n;
+	}
+	if (in && ferror(in)) {
+		ok = false;
+	}
+	if (in) {
+		fclose(in);
+	}
+	if (out && fclose(out) != 0) {
+		ok = false;
+	}
+	wipe(buf, sizeof(buf));
+	if (ok) {
+		chmod(tmp, mode);
+		ok = rename(tmp, dest) == 0;
+	}
+	if (!ok) {
+		unlink(tmp);
+		printf("streamkeys: copying %s failed\n", src);
+		return false;
+	}
+	sync();
+	printf("streamkeys: %s copied to %s\n", src, dest);
+	return true;
+}
+
+// A 32-bit little-endian MIPS executable, as the stock player is: anything else
+// under that name is not what the key readers expect.
+static bool is_mips_elf(const char *path) {
+	unsigned char h[20];
 	FILE *f = fopen(path, "rb");
 	if (!f) {
-		return -1;
+		return false;
 	}
-	size_t len = fread(buf, 1, cap + 1, f);
+	bool ok = fread(h, 1, sizeof(h), f) == sizeof(h);
 	fclose(f);
-	return len > cap ? -1 : (long)len;
+	ok = ok && memcmp(h, "\x7f" "ELF\x01\x01", 6) == 0 && h[18] == 8 && h[19] == 0;
+	if (!ok) {
+		printf("streamkeys: %s on the card is not the AP80's stock player, ignored\n", path);
+	}
+	return ok;
 }
 #endif
 
@@ -281,40 +366,10 @@ bool streamkeys_import_from_card(const char *card_root) {
 	if (!card_root || !card_root[0]) {
 		return false;
 	}
-	char src[512];
-	snprintf(src, sizeof(src), "%s/%s", card_root, STREAMKEYS_CARD_NAME);
-	static char card[STREAMKEYS_MAX_FILE + 1], have[STREAMKEYS_MAX_FILE + 1];
-	long len = slurp(src, card, STREAMKEYS_MAX_FILE);
-	if (len <= 0) {
-		return false;
-	}
-	long have_len = slurp(STREAMKEYS_USER_PATH, have, STREAMKEYS_MAX_FILE);
-	bool same = have_len == len && memcmp(card, have, (size_t)len) == 0;
-	wipe(have, sizeof(have));
-	if (same) {
-		wipe(card, sizeof(card));
-		return false;
-	}
-	mkdir("/usr/data/sonix", 0755);
-	const char *tmp = STREAMKEYS_USER_PATH ".tmp";
-	FILE *f = fopen(tmp, "wb");
-	bool ok = f && fwrite(card, 1, (size_t)len, f) == (size_t)len;
-	if (f && fclose(f) != 0) {
-		ok = false;
-	}
-	wipe(card, sizeof(card));
-	if (ok) {
-		chmod(tmp, 0600);
-		ok = rename(tmp, STREAMKEYS_USER_PATH) == 0;
-	}
-	if (!ok) {
-		unlink(tmp);
-		printf("streamkeys: copying %s failed\n", src);
-		return false;
-	}
-	sync();
-	printf("streamkeys: %s copied to %s\n", src, STREAMKEYS_USER_PATH);
-	return true;
+	bool keys = import_one(card_root, STREAMKEYS_CARD_NAME, STREAMKEYS_USER_PATH, STREAMKEYS_MAX_FILE, 0600, NULL);
+	bool player = import_one(card_root, HIBY_PLAYER_CARD_NAME, HIBY_PLAYER_COPY, 24L * 1024 * 1024, 0600,
+							 is_mips_elf);
+	return keys || player;
 #else
 	(void)card_root;
 	return false;
@@ -330,7 +385,9 @@ void streamkeys_init(void) {
 		struct stat st;
 		char probe[64];
 		snprintf(probe, sizeof(probe), "%s/%s", CARD_ROOTS[i], STREAMKEYS_CARD_NAME);
-		if (stat(probe, &st) == 0) {
+		bool keys = stat(probe, &st) == 0;
+		snprintf(probe, sizeof(probe), "%s/%s", CARD_ROOTS[i], HIBY_PLAYER_CARD_NAME);
+		if (keys || stat(probe, &st) == 0) {
 			streamkeys_import_from_card(CARD_ROOTS[i]);
 			break;
 		}

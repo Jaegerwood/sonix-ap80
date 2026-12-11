@@ -20,7 +20,19 @@
 //
 // SONIX_HIBY_BIN names another file to read, for the simulator.
 
+// Installed in place of HiBy OS (SONIX_INTERNAL) the stock player is gone from
+// /usr/bin. The owner can give Sonix their own copy of it, taken from their own
+// firmware file: hiby_player in the root of the card is copied to
+// HIBY_PLAYER_COPY, in the player's memory, at start-up (streamkeys.c), and
+// the keys are read from there the same way. It never goes into a firmware
+// image or a release.
+#define HIBY_PLAYER_COPY "/usr/data/sonix/hiby_player"
+#define HIBY_PLAYER_CARD_NAME "hiby_player"
+#ifdef SONIX_INTERNAL
+#define HIBYKEYS_BIN HIBY_PLAYER_COPY
+#else
 #define HIBYKEYS_BIN "/usr/bin/hiby_player"
+#endif
 
 // False when the file is not there or the keys are not where they are expected
 // (another firmware version may lay them out differently). `id` and `secret`

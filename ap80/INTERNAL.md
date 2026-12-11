@@ -64,7 +64,11 @@ every day.
 ## Differences from the SD card build
 
 - Tidal and Qobuz: the SD build reads their app keys out of HiBy's player,
-  which is no longer on the device. They need keys of your own.
+  which is no longer on the device. `hiby_player` (from the owner's own
+  firmware file) in the root of the card is copied to
+  `/usr/data/sonix/hiby_player` at start-up, and the keys are read from that
+  copy instead (hibykeys.h). It is checked to be a MIPS executable first. It is
+  never put into a firmware image or a release.
 - Your own keys file: `streaming-keys.ini` in the root of the card (format as in
   BUILD.md) is copied to `/usr/data/sonix/streaming-keys.ini` at start-up and
   read from there before the firmware's own file. A card mounted too late for

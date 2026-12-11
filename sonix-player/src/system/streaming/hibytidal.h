@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include "src/system/streaming/hibykeys.h"
 
 // The Tidal client secret, read from the stock HiBy player on this device.
 //
@@ -31,7 +32,11 @@
 // SONIX_HIBY_BIN names another file to read, for the simulator (same variable
 // hibykeys uses).
 
+#ifdef SONIX_INTERNAL
+#define HIBYTIDAL_BIN HIBY_PLAYER_COPY // see hibykeys.h
+#else
 #define HIBYTIDAL_BIN "/usr/bin/hiby_player"
+#endif
 
 // False when the file is not there, or carries no unique candidate (another
 // firmware version may lay things out differently, or predate Tidal's OAuth

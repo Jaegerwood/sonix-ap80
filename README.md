@@ -79,6 +79,17 @@ start. The format is in
 for a YouTube Music sign-in see [ap80/BUILD.md](ap80/BUILD.md#streaming-keys).
 Last.fm keys can also be typed in on the player.
 
+**Qobuz and Tidal** can use the keys in HiBy's own player, the way the SD card
+version does, if you give Sonix a copy of it from your own HiBy firmware file.
+Unpack `ap80max.upt` (7-Zip opens it), join the `ota_v0/rootfs.squashfs.*`
+pieces in order and open the result with 7-Zip again; the player is
+`usr/bin/hiby_player`. Put it in the root of the card as `hiby_player` and start
+the player once with it. Sonix copies it into the player's memory (about 5 MB)
+and reads the keys from it at every start; they are kept in memory only. You
+can delete it from the card afterwards. You still need a Qobuz or Tidal
+subscription. The copy never leaves your player: it is not part of any firmware
+or release here.
+
 ### What is where
 
 | | where | size |
@@ -96,7 +107,8 @@ the extras included: put the `sonix-extras` folder on a card again afterwards. A
 
 - **Tidal and Qobuz out of the box.** The SD card version reads their
   application keys from HiBy's own player, which is gone once Sonix replaces
-  HiBy OS. With keys of your own in `streaming-keys.ini` (see above) they work.
+  HiBy OS. Give Sonix a copy of that player from your own firmware (see above)
+  and they work.
 - **A custom boot logo.** The player keeps its own start-up picture.
 - **HiBy OS, and a menu to choose it at start-up.** Sonix is the only system on
   the player.
