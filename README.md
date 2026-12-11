@@ -54,9 +54,10 @@ You need the player, a microSD card, a card reader and a computer. Download
    *Installing Sonix extras from the card...* and then *Sonix extras installed*.
    They are kept in the player from then on; delete the folder from the card if
    you like.
-4. **Set up streaming (optional).** For Qobuz, Tidal, Last.fm and the other
-   services that need keys, put `streaming-keys.ini` and/or `hiby_player` in the
-   root of the card and restart once: see [Streaming services](#streaming-services).
+4. **Set up Qobuz and Tidal (optional).** Connect to Wi-Fi, open *Streaming >
+   Qobuz* (or Tidal) and press *Set up Qobuz & Tidal*. Sonix does the rest and
+   restarts once. See [Streaming services](#streaming-services), also for
+   Last.fm and the other services that need keys.
 
 Your music and other files on the card are not touched.
 
@@ -74,40 +75,43 @@ player's own memory, not on the card.
 |---|---|
 | Internet radio, YouTube Music (no account) | Wi-Fi only |
 | ListenBrainz | your ListenBrainz token, typed in on the player |
-| Qobuz, Tidal | `hiby_player` on the card once (below), and a subscription |
+| Qobuz, Tidal | *Set up Qobuz & Tidal* once (below), and a subscription |
 | Last.fm | your own API keys, then sign in with the QR code on the player |
 | Podcast search, YouTube Music sign-in | your own keys in `streaming-keys.ini` |
 
 Qobuz has been tried on a player this way; Tidal works the same way but has not
 been tried yet.
 
-**How the files get in.** Put the file(s) in the root of the card, not in a
-folder, and restart the player. Before Sonix starts, the player copies them into
-its own memory, and Sonix uses them with any card from then on. You can delete
-them from the card afterwards: the player keeps its copy, and replaces it only
-when it finds a different file on a card. A factory reset clears the copies; put
-the files on a card again after one. Keep a copy of both on your computer.
+**Qobuz and Tidal: *Set up Qobuz & Tidal*.** Qobuz and Tidal only talk to
+registered applications, and the one on this player is HiBy's own player
+program, which Sonix replaces. So Sonix takes a copy of that program out of
+Hidizs's own firmware for this player, and reads the keys from it:
 
-**Qobuz and Tidal: `hiby_player`.** Qobuz and Tidal only talk to registered
-applications, and the one on this player is HiBy's own player program, which
-Sonix replaces. Sonix can read its keys from a copy of that program, taken from
-**your own** HiBy firmware file (the one you keep for going back; it is the
-`ap80max.upt` from [Hidizs](https://www.hidizs.net)):
+- **Over Wi-Fi (easiest):** connect to Wi-Fi, open *Streaming > Qobuz* or
+  *Streaming > Tidal*, and press *Set up Qobuz & Tidal*. Sonix fetches only the
+  part of the firmware it needs (a few MB) from Hidizs's own download, keeps the
+  program, and asks to restart. After the restart, sign in.
+- **Without Wi-Fi:** download the AP80 PRO MAX firmware from the
+  [Hidizs Download Center](https://www.hidizs.net/pages/download-center), copy
+  its `ap80max.upt` to the root of the card, rename it `hiby-firmware.upt`, and
+  start the player. Sonix says *Setting up Qobuz and Tidal from the card...* and
+  then asks to restart. Delete the file from the card afterwards.
 
-1. Open the firmware's `ap80max.upt` with [7-Zip](https://www.7-zip.org) and
-   extract the `ota_v0` folder.
-2. Join the `rootfs.squashfs.0000...`, `.0001...` pieces, in number order, into
-   one file `rootfs.squashfs`. In that folder, in PowerShell 7 on Windows:
-   `Get-ChildItem rootfs.squashfs.0* | Sort-Object Name | Get-Content -AsByteStream -ReadCount 0 | Set-Content rootfs.squashfs -AsByteStream`
-   or on Linux or macOS: `cat $(ls rootfs.squashfs.0* | sort) > rootfs.squashfs`
-3. Open `rootfs.squashfs` with 7-Zip and extract `usr/bin/hiby_player` (about
-   5.6 MB).
-4. Copy it to the root of the card as `hiby_player`, with no extension, and
-   restart the player.
+Either way it is done once: the copy stays in the player's memory (about 5.6 MB),
+with any card, until a factory reset. The keys are read from it at every start
+and kept in memory only. The copy never leaves your player: it is not part of any
+firmware or release here.
 
-The keys are read from it at every start and kept in memory only. The copy never
-leaves your player: it is not part of any firmware or release here, and should
-not be shared.
+If you already have the program itself (`usr/bin/hiby_player` from the firmware),
+putting it in the root of the card as `hiby_player` works too.
+
+**How files on the card get in.** `streaming-keys.ini` and `hiby_player` go in
+the root of the card, not in a folder; restart the player. Before Sonix starts,
+the player copies them into its own memory, and Sonix uses them with any card
+from then on. You can delete them from the card afterwards: the player keeps its
+copy, and replaces it only when it finds a different file on a card. A factory
+reset clears the copies; put the files on a card again after one, and keep a copy
+of your `streaming-keys.ini` on your computer.
 
 **Your own keys: `streaming-keys.ini`.** A text file with a section for each
 service you have keys for:
@@ -185,9 +189,13 @@ work out by itself, it opens an issue in this repository instead.
   `.local/sonix_player.log` on the card (a hidden folder) and overwritten at
   every start, so copy it right after the problem happens. Sonix does not write
   your streaming keys to it.
-- **Qobuz or Tidal says *invalid app_id* or that keys are missing:** check that
-  `streaming-keys.ini` has no `[qobuz]` or `[tidal]` section with example values,
-  that `hiby_player` is in the root of the card with no extension, and restart.
+- **Qobuz or Tidal says *invalid app_id*:** `streaming-keys.ini` has a `[qobuz]`
+  or `[tidal]` section with example values; delete it, put the file on the card
+  again and restart.
+- ***Set up Qobuz & Tidal* fails:** check Wi-Fi and try again, or use the
+  `hiby-firmware.upt` way above. If Hidizs moves its download, the button stops
+  working until an update here points it to the new place; the card way still
+  works.
 - **The icon packs or extra fonts are missing:** put the `sonix-extras` folder
   from `sonix-ap80-extras.zip` on the card and start the player with it (see
   [Install](#install), step 3).

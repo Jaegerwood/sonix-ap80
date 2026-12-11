@@ -68,7 +68,12 @@ every day.
   firmware file) in the root of the card is copied to
   `/usr/data/sonix/hiby_player` at start-up, and the keys are read from that
   copy instead (hibykeys.h). It is checked to be a MIPS executable first. It is
-  never put into a firmware image or a release.
+  never put into a firmware image or a release. "Set up Qobuz & Tidal" on the
+  Qobuz/Tidal pages makes the same copy from Hidizs's own firmware download
+  (src/gui/streaming/hibysetup.c, src/system/streaming/hibyfw.c: ISO 9660,
+  squashfs, LZO, read with HTTP Range requests); a `hiby-firmware.upt` on the
+  card is used the same way. The build checks the extractor against the stock
+  firmware.
 - Your own keys file: `streaming-keys.ini` in the root of the card (format as in
   BUILD.md) is copied to `/usr/data/sonix/streaming-keys.ini` by the launcher,
   before Sonix starts, and read from there before the firmware's own file.
