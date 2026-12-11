@@ -69,6 +69,16 @@ overwritten at every start: send it with a bug report.
 **YouTube Music** works without an account: Wi-Fi is all it needs. What it shows
 follows the language you pick in Sonix (English: US).
 
+**Your own streaming keys** (Podcast Index, a YouTube Music sign-in, Last.fm,
+and Tidal or Qobuz if you have keys for them) go in a file `streaming-keys.ini`
+in the root of the card. Start the player once with it: Sonix copies it into the
+player's memory and uses it with any card from then on, so you can delete it from
+the card afterwards. A changed file on the card replaces the copy at the next
+start. The format is in
+[`streaming-keys.ini.example`](ap80/sdcard/sonix-resource-overlay/components/streaming-keys.ini.example);
+for a YouTube Music sign-in see [ap80/BUILD.md](ap80/BUILD.md#streaming-keys).
+Last.fm keys can also be typed in on the player.
+
 ### What is where
 
 | | where | size |
@@ -84,11 +94,9 @@ the extras included: put the `sonix-extras` folder on a card again afterwards. A
 
 ### Not in this version
 
-- **Tidal and Qobuz.** The SD card version reads their application keys from
-  HiBy's own player, which is gone once Sonix replaces HiBy OS.
-- **Your own keys file** (`streaming-keys.ini`, for Podcast Index or a YouTube
-  Music sign-in). It is read only from inside the firmware. Last.fm keys can
-  still be typed in on the player.
+- **Tidal and Qobuz out of the box.** The SD card version reads their
+  application keys from HiBy's own player, which is gone once Sonix replaces
+  HiBy OS. With keys of your own in `streaming-keys.ini` (see above) they work.
 - **A custom boot logo.** The player keeps its own start-up picture.
 - **HiBy OS, and a menu to choose it at start-up.** Sonix is the only system on
   the player.
@@ -214,7 +222,7 @@ New in 1.8:
 
 - **Qobuz and Tidal without a keys file**, read from HiBy's own player. That
   player is no longer on the device once Sonix replaces HiBy OS, so here they
-  are off (see [Not in this version](#not-in-this-version)).
+  need keys of your own here (see [Not in this version](#not-in-this-version)).
 - **Eighteen more AutoEQ targets** from PEQdB, picked from a list, and a
   **bit-perfect button** for the control centre.
 - **Faster start.** An icon pack is decoded once and kept on the card, and the

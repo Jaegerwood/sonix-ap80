@@ -399,7 +399,13 @@ static void build_guide(lv_obj_t *parent, gui_config_t *cfg) {
 	lv_label_set_text(btn_label, tr("lastfm_guide_enter_keys"));
 	lv_obj_center(btn_label);
 	wrap_label(step, tr("lastfm_guide_or_file"), &font_ui_18, true);
+#ifdef SONIX_INTERNAL
+	// Installed in place of HiBy OS: the file goes in the root of the card and
+	// is copied into the player at the next start (streamkeys.h).
+	guide_code(step, "streaming-keys.ini\n(root of the card)\n\n[lastfm]\napi_key = ...\napi_secret = ...");
+#else
 	guide_code(step, "sonix/resource/\ncomponents/streaming-keys.ini\n\n[lastfm]\napi_key = ...\napi_secret = ...");
+#endif
 
 	// 5: switching it on.
 	guide_step(guide_box, 5, "lastfm_guide_step5", "lastfm_guide_step5_text");

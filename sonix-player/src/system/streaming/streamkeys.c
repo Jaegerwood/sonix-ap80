@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include "build_gen/streamkeys_key.h"
 #include "src/system/core/config.h"
@@ -261,11 +263,87 @@ static bool load(const char *path) {
 	return true;
 }
 
+#ifdef SONIX_INTERNAL
+// Whole file into `buf`; -1 when it cannot be read or is larger than `cap`.
+static long slurp(const char *path, char *buf, size_t cap) {
+	FILE *f = fopen(path, "rb");
+	if (!f) {
+		return -1;
+	}
+	size_t len = fread(buf, 1, cap + 1, f);
+	fclose(f);
+	return len > cap ? -1 : (long)len;
+}
+#endif
+
+bool streamkeys_import_from_card(const char *card_root) {
+#ifdef SONIX_INTERNAL
+	if (!card_root || !card_root[0]) {
+		return false;
+	}
+	char src[512];
+	snprintf(src, sizeof(src), "%s/%s", card_root, STREAMKEYS_CARD_NAME);
+	static char card[STREAMKEYS_MAX_FILE + 1], have[STREAMKEYS_MAX_FILE + 1];
+	long len = slurp(src, card, STREAMKEYS_MAX_FILE);
+	if (len <= 0) {
+		return false;
+	}
+	long have_len = slurp(STREAMKEYS_USER_PATH, have, STREAMKEYS_MAX_FILE);
+	bool same = have_len == len && memcmp(card, have, (size_t)len) == 0;
+	wipe(have, sizeof(have));
+	if (same) {
+		wipe(card, sizeof(card));
+		return false;
+	}
+	mkdir("/usr/data/sonix", 0755);
+	const char *tmp = STREAMKEYS_USER_PATH ".tmp";
+	FILE *f = fopen(tmp, "wb");
+	bool ok = f && fwrite(card, 1, (size_t)len, f) == (size_t)len;
+	if (f && fclose(f) != 0) {
+		ok = false;
+	}
+	wipe(card, sizeof(card));
+	if (ok) {
+		chmod(tmp, 0600);
+		ok = rename(tmp, STREAMKEYS_USER_PATH) == 0;
+	}
+	if (!ok) {
+		unlink(tmp);
+		printf("streamkeys: copying %s failed\n", src);
+		return false;
+	}
+	sync();
+	printf("streamkeys: %s copied to %s\n", src, STREAMKEYS_USER_PATH);
+	return true;
+#else
+	(void)card_root;
+	return false;
+#endif
+}
+
 void streamkeys_init(void) {
+#ifdef SONIX_INTERNAL
+	// The card is usually mounted by now (the firmware's hotplug rule mounts it
+	// at boot); when it is not, extras.c copies the file once it is.
+	static const char *const CARD_ROOTS[] = {"/data/mnt/sd_0", "/usr/data/mnt/sd_0", "/mnt/sd_0"};
+	for (size_t i = 0; i < sizeof(CARD_ROOTS) / sizeof(CARD_ROOTS[0]); i++) {
+		struct stat st;
+		char probe[64];
+		snprintf(probe, sizeof(probe), "%s/%s", CARD_ROOTS[i], STREAMKEYS_CARD_NAME);
+		if (stat(probe, &st) == 0) {
+			streamkeys_import_from_card(CARD_ROOTS[i]);
+			break;
+		}
+	}
+#endif
 	const char *configured = config_get("streaming", "keys_file", NULL);
 	const char *path = NULL;
 	if (configured && configured[0]) {
 		path = load(configured) ? configured : NULL;
+#ifdef SONIX_INTERNAL
+	} else if (load(STREAMKEYS_USER_PATH)) {
+		path = STREAMKEYS_USER_PATH;
+#endif
 	} else if (load(STREAMKEYS_PATH)) {
 		path = STREAMKEYS_PATH;
 	} else if (load(STREAMKEYS_PLAIN_PATH)) {

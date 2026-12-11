@@ -20,6 +20,7 @@
 #include "src/gui/shell/gui.h"
 #include "src/system/core/utils.h"
 #include "src/system/device/system.h"
+#include "src/system/streaming/streamkeys.h"
 
 #define CARD_FOLDER "sonix-extras"
 #define VERSION_NAME "VERSION"
@@ -257,6 +258,11 @@ static void *worker(void *unused) {
 		if (storage_sd_ready()) {
 			const char *root = storage_sd_root();
 			if (root && root[0]) {
+				// The keys were read at startup; a copy made only now (the card
+				// was mounted after that) is used from the next start on.
+				if (streamkeys_import_from_card(root)) {
+					gui_notify_popup("Streaming keys copied from the card. Restart to use them");
+				}
 				install(root);
 			}
 			return NULL;

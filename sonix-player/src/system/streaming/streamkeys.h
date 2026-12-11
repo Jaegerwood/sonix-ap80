@@ -54,6 +54,18 @@
 #define STREAMKEYS_PATH SONIX_RESOURCE_DIR "/components/streaming-keys.bin"
 #define STREAMKEYS_PLAIN_PATH SONIX_RESOURCE_DIR "/components/streaming-keys.ini"
 
+// The internal build (SONIX_INTERNAL) has no writable resource folder: a
+// streaming-keys.ini in the root of the card is copied here, into the player's
+// own memory, and read from here -- so the keys work with any card after one
+// start with that card. It is read before the firmware's own file.
+#define STREAMKEYS_USER_PATH "/usr/data/sonix/streaming-keys.ini"
+#define STREAMKEYS_CARD_NAME "streaming-keys.ini"
+
+// Copies <card_root>/streaming-keys.ini to STREAMKEYS_USER_PATH when it is there
+// and differs from the copy already made. True when a new copy was made. Does
+// nothing (false) outside the internal build. Any thread.
+bool streamkeys_import_from_card(const char *card_root);
+
 // Reads the file. Call once at startup, after config_init(). A missing file is
 // not an error.
 void streamkeys_init(void);

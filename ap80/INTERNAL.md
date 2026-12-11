@@ -64,8 +64,11 @@ every day.
 ## Differences from the SD card build
 
 - Tidal and Qobuz: the SD build reads their app keys out of HiBy's player,
-  which is no longer on the device. Without your own keys file
-  (`streaming-keys.ini`, see BUILD.md) they are off.
+  which is no longer on the device. They need keys of your own.
+- Your own keys file: `streaming-keys.ini` in the root of the card (format as in
+  BUILD.md) is copied to `/usr/data/sonix/streaming-keys.ini` at start-up and
+  read from there before the firmware's own file. A card mounted too late for
+  that gets it copied by the extras worker, which asks for a restart.
 - "Update Sonix" (the SD package updater) is replaced by firmware updates.
 - A custom boot logo is not shown: the stock boot script is kept, which only
   knows its own three logos.
