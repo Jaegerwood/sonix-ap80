@@ -378,8 +378,10 @@ bool streamkeys_import_from_card(const char *card_root) {
 
 void streamkeys_init(void) {
 #ifdef SONIX_INTERNAL
-	// The card is usually mounted by now (the firmware's hotplug rule mounts it
-	// at boot); when it is not, extras.c copies the file once it is.
+	// The launcher (sonix_player.sh, ap80/make_internal_upt.sh) has normally
+	// copied both files already: Sonix itself mounts the card only later, in
+	// system_start_services(). This is for a card that was mounted anyway, and
+	// extras.c catches one that only turns up later (used from the next start).
 	static const char *const CARD_ROOTS[] = {"/data/mnt/sd_0", "/usr/data/mnt/sd_0", "/mnt/sd_0"};
 	for (size_t i = 0; i < sizeof(CARD_ROOTS) / sizeof(CARD_ROOTS[0]); i++) {
 		struct stat st;

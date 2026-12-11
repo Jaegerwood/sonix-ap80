@@ -126,10 +126,42 @@ restore_from() {
     reboot
     sleep 30
 }
+
+# The user's own streaming keys and their copy of HiBy's player (for its Qobuz
+# and Tidal keys), from the root of the card into the player's memory, before
+# Sonix starts and reads them (src/system/streaming/streamkeys.h). Sonix checks
+# the card itself too, but it mounts the card only after loading the keys.
+same_file() {
+    [ -f "$2" ] || return 1
+    [ $(($(wc -c < "$1"))) -eq $(($(wc -c < "$2"))) ] || return 1
+    [ "$(md5sum < "$1")" = "$(md5sum < "$2")" ]
+}
+import_one() {  # import_one <file on card> <copy> <max bytes>
+    [ -f "$1" ] || return 0
+    size=$(($(wc -c < "$1")))
+    [ "$size" -gt 0 ] && [ "$size" -le "$3" ] || return 0
+    same_file "$1" "$2" && return 0
+    mkdir -p /usr/data/sonix
+    if cp "$1" "$2.tmp" && chmod 600 "$2.tmp" && mv "$2.tmp" "$2"; then
+        sync
+    else
+        rm -f "$2.tmp"
+    fi
+}
+import_from() {
+    import_one "$1/streaming-keys.ini" /usr/data/sonix/streaming-keys.ini 16384
+    # Only a 32-bit little-endian MIPS executable, as the stock player is.
+    p="$1/hiby_player"
+    if [ -f "$p" ] && [ "$(head -c 4 "$p" | od -An -c | tr -d ' ')" = "177ELF" ] &&
+       [ "$(dd if="$p" bs=1 skip=18 count=2 2>/dev/null | od -An -tx1 | tr -d ' ')" = "0800" ]; then
+        import_one "$p" /usr/data/sonix/hiby_player 25165824
+    fi
+}
+
 n=0
 while [ $n -lt 15 ]; do
     for d in /data/mnt/sd_0 /usr/data/mnt/sd_0 /mnt/sd_0; do
-        grep -q " $d " /proc/mounts && { restore_from "$d"; n=99; break; }
+        grep -q " $d " /proc/mounts && { restore_from "$d"; import_from "$d"; n=99; break; }
     done
     [ -b /dev/mmcblk0p1 ] || [ -b /dev/mmcblk0 ] || break
     [ $n -lt 99 ] || break
@@ -144,6 +176,7 @@ if [ $n -ne 99 ]; then
         [ -b "$dev" ] || continue
         if mount -o rw "$dev" /tmp/sdcheck 2>/dev/null; then
             restore_from /tmp/sdcheck
+            import_from /tmp/sdcheck
             umount /tmp/sdcheck
             break
         fi

@@ -70,9 +70,10 @@ every day.
   copy instead (hibykeys.h). It is checked to be a MIPS executable first. It is
   never put into a firmware image or a release.
 - Your own keys file: `streaming-keys.ini` in the root of the card (format as in
-  BUILD.md) is copied to `/usr/data/sonix/streaming-keys.ini` at start-up and
-  read from there before the firmware's own file. A card mounted too late for
-  that gets it copied by the extras worker, which asks for a restart.
+  BUILD.md) is copied to `/usr/data/sonix/streaming-keys.ini` by the launcher,
+  before Sonix starts, and read from there before the firmware's own file.
+  `hiby_player` is copied the same way. A card that only turns up later gets
+  them copied by the extras worker, which asks for a restart.
 - "Update Sonix" (the SD package updater) is replaced by firmware updates.
 - A custom boot logo is not shown: the stock boot script is kept, which only
   knows its own three logos.
