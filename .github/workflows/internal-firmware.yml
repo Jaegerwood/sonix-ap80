@@ -99,14 +99,25 @@ jobs:
           restore-keys: |
             target-libs-ubuntu2204-${{ hashFiles('sonix-player/rockboxdev/**') }}-
 
-      - name: Build Sonix (internal)
-        working-directory: sonix-player
-        run: make -j"$(nproc)" target INTERNAL=1
-
       - name: Stock firmware
         run: |
           curl -fsSL -o stock.upt "$STOCK_URL"
           echo "$STOCK_SHA256  stock.upt" | sha256sum -c -
+
+      # The extractor behind "Set up Qobuz & Tidal" (src/system/streaming/
+      # hibyfw.c), built for this machine and run on the stock firmware: it must
+      # give back HiBy's player program byte for byte.
+      - name: Test the HiBy player extractor
+        run: |
+          cc -O2 -Wall -Wextra -Werror -DHIBYFW_STANDALONE -Isonix-player \
+             -o hibyfw_test sonix-player/tools/hibyfw_test.c sonix-player/src/system/streaming/hibyfw.c
+          ./hibyfw_test stock.upt hiby_player.test
+          echo "be3a36eb71c1a33b6b2b96627f3f99c5f0dbd55adbea2f0c3254849076046608  hiby_player.test" | sha256sum -c -
+          rm -f hiby_player.test
+
+      - name: Build Sonix (internal)
+        working-directory: sonix-player
+        run: make -j"$(nproc)" target INTERNAL=1
 
       - name: Pack
         run: |
