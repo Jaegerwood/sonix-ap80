@@ -1,0 +1,115 @@
+# Follows the original fork (Fos4ity/sonix-ap80): once a day, when it has
+# published a release this fork has not built yet, its code is merged into
+# internal-install and built, and the firmware is published straight away as
+# release v<its version>.1 -- which the player then offers under Settings >
+# System > Update firmware > Via internet.
+#
+# It stops and opens an issue instead when the merge clashes with this fork's
+# changes, when the result cannot be pushed (a merge that changes files under
+# .github/workflows is refused to the workflow's own token), or when the build
+# fails (for example a system image too large for the 45 MiB partition). It
+# tries again every day until a release exists, so after fixing things by hand
+# it carries on by itself.
+name: Follow the original fork
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: follow-upstream
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: Fos4ity/sonix-ap80
+  BRANCH: internal-install
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.merge.outputs.version }}
+      sha: ${{ steps.merge.outputs.sha }}
+      tag: ${{ steps.latest.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+          fetch-depth: 0
+
+      - name: The original fork's latest release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          u="${tag#ap80-v}"
+          echo "upstream release: $tag"
+          # Three numbers: ours adds a fourth (2.0.9 -> 2.0.9.1), and the player
+          # compares no more than four.
+          echo "$u" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || {
+            echo "::error::cannot read a version out of $tag"; exit 1; }
+          echo "upstream=$u" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name' |
+             grep -Eq "^v${u//./\\.}\.[0-9]+$"; then
+            echo "already built: a v$u.N release exists"
+            echo "todo=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "todo=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge it into ${{ env.BRANCH }}
+        id: merge
+        if: steps.latest.outputs.todo == 'true'
+        run: |
+          tag="${{ steps.latest.outputs.tag }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --no-tags "https://github.com/$UPSTREAM.git" "refs/tags/$tag:refs/upstream/$tag"
+          if ! git merge --no-edit -m "Merge $tag of $UPSTREAM" "refs/upstream/$tag"; then
+            git merge --abort || true
+            echo "::error::merging $tag clashes with this fork's changes"
+            exit 1
+          fi
+          git push origin "HEAD:$BRANCH"
+          echo "version=${{ steps.latest.outputs.upstream }}.1" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.version != ''
+    uses: ./.github/workflows/internal-firmware.yml
+    with:
+      version: ${{ needs.check.outputs.version }}
+      release: true
+      ref: ${{ needs.check.outputs.sha }}
+    permissions:
+      contents: write
+
+  report:
+    needs: [check, build]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ needs.check.outputs.tag }}"
+          title="Automatic update to ${tag:-the original fork's latest release} needs attention"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number' | grep -q .; then
+            echo "an open issue already says so"
+            exit 0
+          fi
+          gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "The daily job that follows $UPSTREAM failed: $url
+
+          Merge: ${{ needs.check.result }}. Build: ${{ needs.build.result }}.
+
+          A merge conflict or a refused push has to be fixed by hand on internal-install. The job tries again every day and goes on by itself once a v<version>.N release exists or the merge goes through."

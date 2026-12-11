@@ -44,6 +44,13 @@ replaces the installed extras.
 releases (tags `v<version>`, e.g. `v2.0.8.2`) for a newer `ap80max.upt`.
 *From SD card* flashes an `ap80max.upt` on the card.
 
+New versions of the original fork arrive by themselves:
+`.github/workflows/follow-upstream.yml` looks once a day for a new release of
+Fos4ity/sonix-ap80 (`ap80-v2.0.9`), merges it into `internal-install`, builds
+it and publishes `v2.0.9.1` straight away. When the merge clashes with the
+changes here, or the build fails, it opens an issue instead and tries again
+every day.
+
 ## Going back to HiBy OS
 
 - **Sonix works:** put the stock firmware on the card as `ap80max.upt` and use
