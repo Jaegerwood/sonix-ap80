@@ -2,7 +2,7 @@
 // of a stock AP80 Pro Max firmware file. Built and run by
 // .github/workflows/internal-firmware.yml:
 //
-//   cc -O2 -Wall -Wextra -Werror -DHIBYFW_STANDALONE -I. \
+//   cc -O2 -Wall -Wextra -Werror -DHIBYFW_STANDALONE -I.
 //      -o hibyfw_test tools/hibyfw_test.c src/system/streaming/hibyfw.c
 //   ./hibyfw_test ap80max.upt hiby_player
 #include <stdio.h>

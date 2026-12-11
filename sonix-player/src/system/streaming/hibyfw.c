@@ -864,7 +864,7 @@ static bool run(fw_t *fw, const char *dest, hibyfw_progress_fn progress, void *u
 	inode_t ino;
 	bool ok = iso_open(fw) && sq_open(fw) && sq_inode(fw, fw->root_inode, &ino);
 	for (size_t i = 0; ok && i < sizeof(PATH) / sizeof(PATH[0]); i++) {
-		uint64_t ref;
+		uint64_t ref = 0;
 		ok = sq_lookup(fw, &ino, PATH[i], &ref) && sq_inode(fw, ref, &ino);
 	}
 	if (!ok) {

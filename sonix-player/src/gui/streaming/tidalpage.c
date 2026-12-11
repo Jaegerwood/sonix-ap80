@@ -1,4 +1,5 @@
 #include "tidalpage.h"
+#include "src/gui/streaming/hibysetup.h"
 #include "src/gui/shell/scrolltext.h"
 
 #include <errno.h>
@@ -2752,6 +2753,12 @@ static void rebuild_home(void) {
 
 	if (!tidal_configured()) {
 		update_corner_buttons();
+#ifdef SONIX_INTERNAL
+		// Installed in place of HiBy OS: the keys come from a copy of HiBy's
+		// player that Sonix can fetch itself (hibysetup.h).
+		hibysetup_add_row(home_container);
+		return;
+#endif
 		lv_obj_t *note = lv_label_create(home_container);
 		lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
 		lv_obj_set_width(note, lv_pct(100));

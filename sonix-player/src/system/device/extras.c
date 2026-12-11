@@ -18,6 +18,7 @@
 #include <unistd.h>
 
 #include "src/gui/shell/gui.h"
+#include "src/gui/streaming/hibysetup.h"
 #include "src/system/core/utils.h"
 #include "src/system/device/system.h"
 #include "src/system/streaming/streamkeys.h"
@@ -263,6 +264,9 @@ static void *worker(void *unused) {
 				if (streamkeys_import_from_card(root)) {
 					gui_notify_popup("Streaming keys copied from the card. Restart to use them");
 				}
+				// Hidizs's firmware on the card: HiBy's player out of it, for
+				// the Qobuz and Tidal keys.
+				hibysetup_card_check(root);
 				install(root);
 			}
 			return NULL;
