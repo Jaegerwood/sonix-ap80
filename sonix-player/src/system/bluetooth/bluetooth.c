@@ -2359,7 +2359,7 @@ void bluetooth_power_down_stack(void) {
 	stop_process("bluealsa");
 	stop_process("bluetoothd");
 	stop_process("bt-agent");
-#ifdef SONIX_SD_RESOURCE_DIR
+#ifdef SONIX_AP80
 	// AP80: Wi-Fi and Bluetooth share one chip (CYW43438). Taking the radio
 	// down here (hci down, patchram stop, rfkill 0) is followed by the Wi-Fi
 	// side going deaf to inbound traffic, so only the daemons are stopped.

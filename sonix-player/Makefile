@@ -98,6 +98,12 @@ TARGET_CFLAGS = $(CFLAGS) -march=mips32r2 -mno-madd4 -mplt -ffunction-sections -
 				-I$(LVGL_DIR)/src -I$(FREETYPE_PREFIX)/include/freetype2 \
 				-I$(AUDIO_PREFIX)/include -I$(AUDIO_PREFIX)/include/opus \
 				-include src/system/core/glibc_compat.h
+# make target INTERNAL=1: the build flashed in place of HiBy OS
+# (ap80/make_internal_upt.sh), resources in /usr/resource/sonix and the extras
+# on /usr/data. Without it, the build that runs from the SD card.
+ifeq ($(INTERNAL),1)
+TARGET_CFLAGS += -DSONIX_INTERNAL=1
+endif
 
 # How hard each target object is optimised, on top of TARGET_CFLAGS (the last
 # -O on the command line is the one that counts).

@@ -346,7 +346,7 @@ static bool build_set(bool large) {
 // Custom fonts
 // ---------------------------------------------------------------------------
 
-#define CUSTOM_DIR FONT_DIR "/custom"
+#define CUSTOM_DIR SONIX_EXTRAS_DIR "/fonts/custom"
 #define CUSTOM_MAX_BYTES (8 * 1024 * 1024) // a full CJK face is ~10 MB; the player has little RAM
 
 static char custom_names[FONTS_CUSTOM_MAX][64];

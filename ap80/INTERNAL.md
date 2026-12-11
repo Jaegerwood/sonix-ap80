@@ -1,0 +1,79 @@
+# Sonix installed in place of HiBy OS (AP80 Pro Max)
+
+> [!CAUTION]
+> **Experimental and untested on a real player.** This replaces the player's
+> operating system. Keep a copy of the stock firmware (`ap80max.upt`) before
+> you start, and read "Going back" below first.
+
+The normal sonix-ap80 build runs from the SD card beside HiBy OS. This one is
+flashed into the player like the HiBy R1 build of Sonix: no boot menu, no
+`sonix` folder on the card, any card works.
+
+## What goes where
+
+| | where | size |
+|---|---|---|
+| Sonix, its fonts, languages, skins | the system partition (`mtd2`, 45 MiB) | about 40 MiB |
+| icon packs and extra fonts ("extras") | internal storage, `/usr/data/sonix/extras` | about 16 MiB |
+| settings, sessions | internal storage, `/usr/data` | small |
+
+The extras do not fit in the system partition, so they are installed
+separately, once, from any card.
+
+## Install
+
+1. Charge the player. Keep your stock firmware file.
+2. Download `ap80max.upt` and `sonix-ap80-extras.zip` from this repository's
+   Releases.
+3. Copy `ap80max.upt` to the root of the card. In HiBy OS: *System Settings >
+   Firmware Update > via SD Card*. (From the boot menu's HiBy entry if you use
+   the Rockbox boot menu.) Wait for it to restart into Sonix.
+4. Unzip `sonix-ap80-extras.zip` to the root of a card, so that there is a
+   `sonix-extras` folder with a `VERSION` file in it, and start the player with
+   that card. Sonix says *Installing Sonix extras from the card...* and then
+   *Sonix extras installed*. The folder can be deleted from the card afterwards.
+5. Delete `ap80max.upt` from the card.
+
+A factory reset in Sonix wipes the internal storage, extras included: put the
+`sonix-extras` folder on a card again afterwards. A newer `VERSION` on the card
+replaces the installed extras.
+
+## Updates
+
+*Settings > System > Update firmware > Via internet* asks this repository's
+releases (tags `v<version>`, e.g. `v2.0.8.2`) for a newer `ap80max.upt`.
+*From SD card* flashes an `ap80max.upt` on the card.
+
+## Going back to HiBy OS
+
+- **Sonix works:** put the stock firmware on the card as `ap80max.upt` and use
+  *Settings > System > Update firmware > From SD card*.
+- **Sonix does not start** (the player keeps restarting): put the stock
+  firmware on the card as `ap80max.upt` **and** an empty file named
+  `restore-firmware.txt`, then switch the player on. Before Sonix is started,
+  the launcher sees both files, deletes `restore-firmware.txt` and reboots into
+  the recovery system, which flashes `ap80max.upt`.
+
+## Differences from the SD card build
+
+- Tidal and Qobuz: the SD build reads their app keys out of HiBy's player,
+  which is no longer on the device. Without your own keys file
+  (`streaming-keys.ini`, see BUILD.md) they are off.
+- "Update Sonix" (the SD package updater) is replaced by firmware updates.
+- A custom boot logo is not shown: the stock boot script is kept, which only
+  knows its own three logos.
+- No Rockbox boot menu.
+
+## Building
+
+`.github/workflows/internal-firmware.yml` builds everything on GitHub
+(*Actions > Build internal firmware > Run workflow*). By hand, on Linux:
+
+```
+cd sonix-player && make -j8 target INTERNAL=1 && cd ..
+sudo ./ap80/make_internal_upt.sh ap80max-stock.upt 2.0.8.1
+```
+
+`make_internal_upt.sh` checks that the binary is the internal build, that the
+firmware is the kind it was written against, and that the new system image fits
+the 45 MiB partition, and stops otherwise.

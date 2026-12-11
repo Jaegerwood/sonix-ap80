@@ -1,0 +1,127 @@
+# Builds the AP80 Pro Max firmware in which Sonix replaces HiBy OS
+# (ap80/make_internal_upt.sh), and the extras package that goes with it.
+#
+# Run it by hand (Actions > Build internal firmware > Run workflow) with a
+# version such as 2.0.8.1, or push a tag v2.0.8.1. With "release" ticked, or for
+# a tag, the two files are published as a GitHub release, which is where
+# Sonix's Settings > System > Update firmware > Via internet looks.
+#
+# No HiBy / Hidizs file is in this repository: the stock firmware is downloaded
+# while the job runs and checked against its SHA-256.
+name: Build internal firmware
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, numbers only (e.g. 2.0.8.1)"
+        required: true
+      release:
+        description: "Publish as a release (tag v<version>)"
+        type: boolean
+        default: false
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  # The stock firmware the image starts from: HiBy firmware 1.2 for the AP80
+  # Pro Max as published with sonix-ap80 2.0.8 (it carries the Rockbox boot
+  # menu, which the packer removes).
+  STOCK_URL: https://github.com/Fos4ity/sonix-ap80/releases/download/ap80-v2.0.8/ap80max-v12-sonix-patched.upt
+  STOCK_SHA256: 16ccf1071e8d0321b86422e42d7e6ce57d748f2782c2a3627214dc6361a785aa
+
+jobs:
+  build:
+    # 22.04 rather than latest: the toolchain builds glibc 2.27 with gcc 9.5,
+    # which newer host compilers trip over.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: v
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            v="${GITHUB_REF_NAME#v}"
+          else
+            v="${{ inputs.version }}"
+          fi
+          echo "$v" | grep -Eq '^[0-9]+(\.[0-9]+){1,3}$' || { echo "bad version: $v"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git pkg-config wget curl python3 \
+            libtool-bin texinfo libgmp-dev libmpfr-dev libmpc-dev gtk-doc-tools \
+            gettext autopoint libglib2.0-dev-bin gawk bison flex \
+            p7zip-full squashfs-tools genisoimage
+
+      - name: Cache the cross compiler
+        uses: actions/cache@v4
+        with:
+          path: sonix-player/rockbox-toolchain
+          key: rockbox-toolchain-ubuntu2204-${{ hashFiles('sonix-player/rockboxdev/**') }}
+
+      - name: Cache the target libraries
+        uses: actions/cache@v4
+        with:
+          path: |
+            sonix-player/freetype-target
+            sonix-player/audio-target
+          key: target-libs-ubuntu2204-${{ hashFiles('sonix-player/rockboxdev/**') }}-${{ hashFiles('sonix-player/Makefile') }}
+          restore-keys: |
+            target-libs-ubuntu2204-${{ hashFiles('sonix-player/rockboxdev/**') }}-
+
+      - name: Build Sonix (internal)
+        working-directory: sonix-player
+        run: make -j"$(nproc)" target INTERNAL=1
+
+      - name: Stock firmware
+        run: |
+          curl -fsSL -o stock.upt "$STOCK_URL"
+          echo "$STOCK_SHA256  stock.upt" | sha256sum -c -
+
+      - name: Pack
+        run: |
+          sudo OTA_REPO="${{ github.repository }}" ./ap80/make_internal_upt.sh stock.upt \
+            "${{ steps.v.outputs.version }}" out
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonix-ap80-internal-${{ steps.v.outputs.version }}
+          path: |
+            out/ap80max.upt
+            out/sonix-ap80-extras.zip
+
+      - name: Release
+        if: github.event_name == 'push' || inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v${{ steps.v.outputs.version }}"
+          cat > notes.md << EOF
+          Sonix for the Hidizs AP80 Pro Max, **installed in place of HiBy OS**.
+
+          - \`ap80max.upt\`: the firmware. Copy it to the root of the card and flash it with
+            HiBy OS's *System Settings > Firmware Update > via SD Card* (or, once Sonix is
+            installed, *Settings > System > Update firmware*).
+          - \`sonix-ap80-extras.zip\`: icon packs and extra fonts. Unzip it to the root of any
+            card (you get a \`sonix-extras\` folder) and start the player once with it: Sonix
+            copies them into its own memory. Any card works afterwards.
+
+          To go back to HiBy OS: put the stock firmware on the card as \`ap80max.upt\` and use
+          *Settings > System > Update firmware > From SD card*. If Sonix cannot start, also put
+          an empty file \`restore-firmware.txt\` on the card and switch the player on.
+          EOF
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" out/ap80max.upt out/sonix-ap80-extras.zip --clobber
+          else
+            gh release create "$tag" out/ap80max.upt out/sonix-ap80-extras.zip \
+              --title "Sonix internal $tag" --notes-file notes.md --target "$GITHUB_SHA"
+          fi

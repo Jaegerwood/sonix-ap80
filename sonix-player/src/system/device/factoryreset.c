@@ -297,9 +297,12 @@ static const char *const USER_DATA[] = {"/usr/data", "/data"};
 //                                are already running with; the Bluetooth one
 //                                also names the folder bluetoothd keeps
 //                                pairings in
+//   sonix                        the extras (icon packs, fonts) of the
+//                                internal build, see extras.c
 //   the rest                     this player's own files
 static const char *const KEEP[] = {
 	"mnt",
+	"sonix",
 	"macaddr.txt",
 	"bt_macaddr.txt",
 	"device_config.ini",

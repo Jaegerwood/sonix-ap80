@@ -41,6 +41,7 @@
 #include "src/system/device/clock.h"
 #include "src/system/device/chargescreen.h"
 #include "src/system/device/factoryreset.h"
+#include "src/system/device/extras.h"
 #include "src/system/core/config.h"
 #include "src/system/core/lang.h"
 #include "src/system/device/led.h"
@@ -2546,6 +2547,10 @@ int main(int argc, char **argv) {
 	// Now that the log is on the card: whatever the kernel said about the
 	// previous run, which is the only place a SIGKILL leaves a trace.
 	logging_report_previous_run();
+
+	// The internal build's icon packs and extra fonts, from the card to
+	// userdata when the card carries a newer set (extras.h). A no-op otherwise.
+	extras_start();
 #endif
 
 	// The panel: the model, not the framebuffer. See panel_size().

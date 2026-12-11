@@ -16,7 +16,7 @@
 #include "src/system/core/respath.h"
 #include "src/system/image/stb_image_decl.h"
 
-#define PACK_DIR SONIX_RESOURCE_DIR "/icons"
+#define PACK_DIR SONIX_EXTRAS_DIR "/icons"
 #define PNG_MAX_BYTES (2 * 1024 * 1024)
 
 static char names[ICONPACK_MAX][64];
