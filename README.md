@@ -54,6 +54,9 @@ You need the player, a microSD card, a card reader and a computer. Download
    *Installing Sonix extras from the card...* and then *Sonix extras installed*.
    They are kept in the player from then on; delete the folder from the card if
    you like.
+4. **Set up streaming (optional).** For Qobuz, Tidal, Last.fm and the other
+   services that need keys, put `streaming-keys.ini` and/or `hiby_player` in the
+   root of the card and restart once: see [Streaming services](#streaming-services).
 
 Your music and other files on the card are not touched.
 
@@ -62,33 +65,82 @@ Your music and other files on the card are not touched.
 The player starts straight into Sonix, with or without a card. Cards can be
 swapped whenever the player is off, and Sonix picks up the music on the new one.
 
-Sonix keeps its settings, sign-ins and the extras in the player's own memory, not
-on the card. Its log is `.local/sonix_player.log` on the card (a hidden folder),
-overwritten at every start: send it with a bug report.
+Sonix keeps its settings, sign-ins, the extras and your streaming keys in the
+player's own memory, not on the card.
 
-**YouTube Music** works without an account: Wi-Fi is all it needs. What it shows
-follows the language you pick in Sonix (English: US).
+### Streaming services
 
-**Your own streaming keys** (Podcast Index, a YouTube Music sign-in, Last.fm,
-and Tidal or Qobuz if you have keys for them) go in a file `streaming-keys.ini`
-in the root of the card. Start the player once with it: Sonix copies it into the
-player's memory and uses it with any card from then on, so you can delete it from
-the card afterwards. A changed file on the card replaces the copy at the next
-start. The format is in
-[`streaming-keys.ini.example`](ap80/sdcard/sonix-resource-overlay/components/streaming-keys.ini.example);
-for a YouTube Music sign-in see [ap80/BUILD.md](ap80/BUILD.md#streaming-keys).
-Last.fm keys can also be typed in on the player.
+| service | what it needs |
+|---|---|
+| Internet radio, YouTube Music (no account) | Wi-Fi only |
+| ListenBrainz | your ListenBrainz token, typed in on the player |
+| Qobuz, Tidal | `hiby_player` on the card once (below), and a subscription |
+| Last.fm | your own API keys, then sign in with the QR code on the player |
+| Podcast search, YouTube Music sign-in | your own keys in `streaming-keys.ini` |
 
-**Qobuz and Tidal** can use the keys in HiBy's own player, the way the SD card
-version does, if you give Sonix a copy of it from your own HiBy firmware file.
-Unpack `ap80max.upt` (7-Zip opens it), join the `ota_v0/rootfs.squashfs.*`
-pieces in order and open the result with 7-Zip again; the player is
-`usr/bin/hiby_player`. Put it in the root of the card as `hiby_player` and start
-the player once with it. Sonix copies it into the player's memory (about 5 MB)
-and reads the keys from it at every start; they are kept in memory only. You
-can delete it from the card afterwards. You still need a Qobuz or Tidal
-subscription. The copy never leaves your player: it is not part of any firmware
-or release here.
+Qobuz has been tried on a player this way; Tidal works the same way but has not
+been tried yet.
+
+**How the files get in.** Put the file(s) in the root of the card, not in a
+folder, and restart the player. Before Sonix starts, the player copies them into
+its own memory, and Sonix uses them with any card from then on. You can delete
+them from the card afterwards: the player keeps its copy, and replaces it only
+when it finds a different file on a card. A factory reset clears the copies; put
+the files on a card again after one. Keep a copy of both on your computer.
+
+**Qobuz and Tidal: `hiby_player`.** Qobuz and Tidal only talk to registered
+applications, and the one on this player is HiBy's own player program, which
+Sonix replaces. Sonix can read its keys from a copy of that program, taken from
+**your own** HiBy firmware file (the one you keep for going back; it is the
+`ap80max.upt` from [Hidizs](https://www.hidizs.net)):
+
+1. Open the firmware's `ap80max.upt` with [7-Zip](https://www.7-zip.org) and
+   extract the `ota_v0` folder.
+2. Join the `rootfs.squashfs.0000...`, `.0001...` pieces, in number order, into
+   one file `rootfs.squashfs`. In that folder, in PowerShell 7 on Windows:
+   `Get-ChildItem rootfs.squashfs.0* | Sort-Object Name | Get-Content -AsByteStream -ReadCount 0 | Set-Content rootfs.squashfs -AsByteStream`
+   or on Linux or macOS: `cat $(ls rootfs.squashfs.0* | sort) > rootfs.squashfs`
+3. Open `rootfs.squashfs` with 7-Zip and extract `usr/bin/hiby_player` (about
+   5.6 MB).
+4. Copy it to the root of the card as `hiby_player`, with no extension, and
+   restart the player.
+
+The keys are read from it at every start and kept in memory only. The copy never
+leaves your player: it is not part of any firmware or release here, and should
+not be shared.
+
+**Your own keys: `streaming-keys.ini`.** A text file with a section for each
+service you have keys for:
+
+```ini
+[lastfm]
+api_key = your 32-character API key
+api_secret = your 32-character shared secret
+
+[podcast]
+api_key = ...
+api_secret = ...
+
+[youtube]
+client_id = ...
+client_secret = ...
+```
+
+- Put in only the sections you have real keys for, and delete the rest. A
+  section with example values, such as `your_qobuz_app_id`, is used as if it
+  were real and that service fails (Qobuz says *invalid app_id*).
+- A `[qobuz]` (`app_id`, `app_secret`) or `[tidal]` (`client_id`,
+  `client_secret`) section wins over the keys in `hiby_player`. Leave them out
+  unless you have keys of your own.
+- To change it later, put the whole new file on the card: the copy in the player
+  is replaced by it, so a file without a section switches that service off.
+- Last.fm keys are free from [last.fm/api](https://www.last.fm/api/account/create).
+  Keep them after signing in with the QR code: every scrobble is signed with
+  them. They can also be typed in on the player (*Streaming > Last.fm*).
+- For a YouTube Music sign-in see [ap80/BUILD.md](ap80/BUILD.md#streaming-keys);
+  a template is in
+  [`streaming-keys.ini.example`](ap80/sdcard/sonix-resource-overlay/components/streaming-keys.ini.example).
+- Do not share the filled-in file or put it on GitHub.
 
 ### What is where
 
@@ -97,6 +149,7 @@ or release here.
 | Sonix, its fonts, languages and skins | the system partition (45 MiB) | about 43 MiB |
 | icon packs and extra fonts | the player's memory, `/usr/data/sonix/extras` | about 16 MiB |
 | settings and sign-ins | the player's memory, `/usr/data` | small |
+| your `streaming-keys.ini` and `hiby_player` copies | the player's memory, `/usr/data/sonix` | about 5.6 MB |
 
 The extras do not fit in the system partition beside the rest, which is why they
 are installed separately. A factory reset in Sonix clears the player's memory,
@@ -105,10 +158,9 @@ the extras included: put the `sonix-extras` folder on a card again afterwards. A
 
 ### Not in this version
 
-- **Tidal and Qobuz out of the box.** The SD card version reads their
-  application keys from HiBy's own player, which is gone once Sonix replaces
-  HiBy OS. Give Sonix a copy of that player from your own firmware (see above)
-  and they work.
+- **Tidal and Qobuz without setup.** The SD card version reads their keys from
+  HiBy's own player, which Sonix replaces; here you give it a copy once (see
+  [Streaming services](#streaming-services)).
 - **A custom boot logo.** The player keeps its own start-up picture.
 - **HiBy OS, and a menu to choose it at start-up.** Sonix is the only system on
   the player.
@@ -118,7 +170,7 @@ the extras included: put the `sonix-extras` folder on a card again afterwards. A
 *Settings > System > Update firmware > Via internet* asks this repository's
 [releases](https://github.com/robrogers/sonix-ap80/releases) for a newer `ap80max.upt`, downloads it, checks its SHA-256
 and flashes it. *From SD card* flashes an `ap80max.upt` you put on the card.
-Updates keep your settings and the extras.
+Updates keep your settings, sign-ins, the extras and your streaming files.
 
 New versions of the [original port](https://github.com/Fos4ity/sonix-ap80) come
 by themselves: once a day a job here looks for a new release there (for
@@ -127,8 +179,15 @@ work out by itself, it opens an issue in this repository instead.
 
 ## If something goes wrong
 
-- **Sonix misbehaves:** right after it happens, send `.local/sonix_player.log`
-  from the card with your report. It is overwritten at the next start.
+- **Sonix misbehaves:** turn on its log and send it with your report. The log is
+  off by default: in *Settings > System* tap *Build number* five times to turn
+  on Developer options, then switch on *Log to microSD* there. It is written to
+  `.local/sonix_player.log` on the card (a hidden folder) and overwritten at
+  every start, so copy it right after the problem happens. Sonix does not write
+  your streaming keys to it.
+- **Qobuz or Tidal says *invalid app_id* or that keys are missing:** check that
+  `streaming-keys.ini` has no `[qobuz]` or `[tidal]` section with example values,
+  that `hiby_player` is in the root of the card with no extension, and restart.
 - **The icon packs or extra fonts are missing:** put the `sonix-extras` folder
   from `sonix-ap80-extras.zip` on the card and start the player with it (see
   [Install](#install), step 3).
