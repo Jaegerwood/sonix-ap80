@@ -1,27 +1,27 @@
-# Sonix Player, ported to the Hidizs AP80 Pro Max
+# Sonix Player for the Hidizs AP80 Pro Max, installed in place of HiBy OS
 
 https://github.com/user-attachments/assets/0696cef4-4f2b-4466-b268-2802ee65116c
 
-A port of [Sonix Player](https://github.com/Tartarus6/sonix-player), the modern
-open-source music player, to the **Hidizs AP80 Pro Max**. It is fitted to the
-player's 360x640 screen and adds Rockbox DSP effects, PEQdB targets for AutoEq,
-skins (Mosaic, Not a Thing, Glass and more), fonts and icon packs, YouTube Music,
-Navidrome, Audiobookshelf, a Game Boy emulator and a working USB DAC mode.
+[Sonix Player](https://github.com/Tartarus6/sonix-player), the modern open-source
+music player, on the **Hidizs AP80 Pro Max**, installed into the player itself
+the way Sonix is installed on the HiBy R1: switch the player on and Sonix starts.
+No boot menu, nothing to keep on the SD card, and any card works.
 
-Sonix runs from the SD card and the original HiBy OS stays on the player:
-when you switch it on, a small menu lets you pick Sonix or HiBy OS (or
-[Rockbox](https://www.rockbox.org), if you have it).
-
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/Fos4)
+It is built from [Fos4ity's AP80 Pro Max port](https://github.com/Fos4ity/sonix-ap80),
+which runs Sonix from the SD card beside HiBy OS, and has everything that port
+adds: the 360x640 screen, Rockbox DSP effects, PEQdB targets for AutoEq, skins
+(Mosaic, Not a Thing, Glass and more), fonts and icon packs, YouTube Music,
+Navidrome, Audiobookshelf, a Game Boy emulator and a working USB DAC mode. New
+versions of that port are built and published here automatically.
 
 **Only for the AP80 Pro Max.** Not for the AP80, AP80 Pro or AP80 Pro-X.
 
 > [!CAUTION]
-> **Use at your own risk.** This is a hobby project. It has **not been thoroughly
-> tested**, and only on one player. Installing it, and above all flashing the boot
-> menu, can damage your player or leave it unable to start. The author gives
-> **no warranty** and is **not responsible for any damage** to your device, your
-> data or anything else. If you are not comfortable with that, do not install it.
+> **Use at your own risk.** This is a hobby project, tested on one player.
+> Installing it replaces the player's firmware and can leave the player unable
+> to start. There is **no warranty**, and nobody involved is **responsible for
+> any damage** to your device, your data or anything else. Keep a copy of the
+> stock firmware, and read [Going back to HiBy OS](#going-back-to-hiby-os) before you start.
 
 | Home | Rockbox DSP | AutoEQ targets | YouTube Music |
 |:---:|:---:|:---:|:---:|
@@ -39,112 +39,100 @@ Screenshots come from the PC simulator at the AP80's resolution (360x640), versi
 
 ## Install
 
-You need the player, its microSD card, a card reader and a computer. Download the
-files from the latest [release](https://github.com/Fos4ity/sonix-ap80/releases).
+You need the player, a microSD card, a card reader and a computer. Download
+`ap80max.upt` and `sonix-ap80-extras.zip` from the latest [release](https://github.com/robrogers/sonix-ap80/releases).
 
-**1. Put Sonix on the card.** Unzip `sonix-ap80-sdcard.zip` to the **root of the
-SD card**. Then check: `sonix.sh` and the `sonix` folder must sit directly on the
-card (for example `E:\sonix.sh`). Windows' *Extract All* and macOS first put
-everything into a folder called `sonix-ap80-sdcard`; if that happened, move its
-contents up to the card root. Your music and other files are not touched.
+1. **Charge the player** and keep a copy of your current firmware file, so you
+   can go back (see [Going back to HiBy OS](#going-back-to-hiby-os)).
+2. **Flash Sonix.** Copy `ap80max.upt` to the root of the card. In HiBy OS go to
+   *System Settings > Firmware Update > via SD Card > Update System Firmware > OK*.
+   The player shows HiBy's upgrade screen, restarts, and starts Sonix. Delete
+   `ap80max.upt` from the card afterwards.
+3. **Install the extras** (icon packs and extra fonts). Unzip
+   `sonix-ap80-extras.zip` to the root of a card, so that there is a
+   `sonix-extras` folder on it, and start the player with that card. Sonix says
+   *Installing Sonix extras from the card...* and then *Sonix extras installed*.
+   They are kept in the player from then on; delete the folder from the card if
+   you like.
 
-**2. Start it.** Which way depends on what your player shows when you switch it on:
-
-| Your player starts with | Do this | Flashing? |
-|---|---|---|
-| a menu with ROCKBOX / TOOLS / HIBY PLAYER (you installed Rockbox) | In the menu choose **TOOLS > Run script > sonix.sh**. Done. Optionally do the next row too, to get a SONIX entry. | No |
-| straight into HiBy OS (no menu) | Flash the boot menu, below. | Yes, once |
-
-**Flashing the boot menu.** Charge the player. Keep a copy of your original
-firmware file. Copy `ap80max-v12-sonix-patched.upt` to the root of the card and
-**rename it to `ap80max.upt`**. In HiBy OS go to *System Settings > Firmware
-Update > via SD Card > Update System Firmware > OK* and wait until it restarts.
-The menu now shows SONIX. Rename or delete `ap80max.upt` on the card afterwards.
-
-The file contains **HiBy firmware 1.2** plus the boot menu: whatever version your
-player has now is replaced by 1.2. Your music and the card are not touched.
+Your music and other files on the card are not touched.
 
 ## Using it
 
-Every time you switch the player on you get **10 seconds** to choose, then your
-last choice starts again.
+The player starts straight into Sonix, with or without a card. Cards can be
+swapped whenever the player is off, and Sonix picks up the music on the new one.
 
-**Straight into Sonix.** Since 1.8 Sonix has a switch, *Settings > System > Boot
-straight into Sonix*. With it on, the menu is skipped and Sonix starts at once.
-To get the menu back, hold any button other than Power while the player starts
-(or delete `sonix/boot_direct.txt` from the card on a computer). The switch needs
-the boot menu from the 1.8 release or later; with an older one it is greyed out.
-
-The menu only offers what is really on the card:
-
-| Menu entry | Shown when the card has | |
-|---|---|---|
-| HIBY PLAYER | always | the original firmware |
-| TOOLS | always | Rockbox's tools: Run script, Recovery, Restart... |
-| SONIX | `sonix.sh` | starts `sonix/sonix_player` |
-| ROCKBOX | `.rockbox/rockbox.ap80max` from a [Rockbox build](https://www.rockbox.org/wiki/HidizsPort) | |
-
-The `.rockbox` folder in the SD card package holds only a short note, not Rockbox,
-so it does not add the ROCKBOX entry. You do **not** need Rockbox to use Sonix.
-
-Sonix keeps its things on the card, in the `sonix` folder: the program, its
-settings, sign-ins to streaming services and its log (`sonix_player.log`,
-overwritten at every start). It does
-not touch HiBy OS's settings. Only Wi-Fi networks are kept by the player's system
-itself, so HiBy OS and Sonix share them. Remove the card, or the `sonix` folder,
-and the player works as before, with HiBy OS from the menu.
+Sonix keeps its settings, sign-ins and the extras in the player's own memory, not
+on the card. Its log is `.local/sonix_player.log` on the card (a hidden folder),
+overwritten at every start: send it with a bug report.
 
 **YouTube Music** works without an account: Wi-Fi is all it needs. What it shows
-follows the language you pick in Sonix (English: US). Signing in (likes, your
-playlists) needs your own Google OAuth client, see
-[ap80/BUILD.md](ap80/BUILD.md#streaming-keys); without one there is no sign-in button.
+follows the language you pick in Sonix (English: US).
 
-**Updates** come straight from this repository's [Releases](https://github.com/Fos4ity/sonix-ap80/releases).
-About half a minute after Sonix starts and Wi-Fi is connected, it asks GitHub once
-whether a newer release is out and, if so, shows its notes with *Update* and *Later*.
-You can also look yourself in *Settings > System > Update Sonix*, and switch the
-automatic look off there. An update downloads the SD card package, checks its
-SHA-256 against the one GitHub publishes, and replaces only the files in `sonix/`
-and `sonix.sh` that changed. The old copies are moved, not deleted, into a folder
-`sonix-zaloha-<old version>` on the card (*zaloha* is Czech for backup; the list of
-moved files is `zmeny.txt`, *changes*), so you can put
-any of them back. Your settings, sign-ins and anything else of yours in `sonix/`
-are left alone. Then restart the player. The boot menu (the `.upt` firmware) is
-never updated this way: that stays a manual step in HiBy OS.
+### What is where
+
+| | where | size |
+|---|---|---|
+| Sonix, its fonts, languages and skins | the system partition (45 MiB) | about 43 MiB |
+| icon packs and extra fonts | the player's memory, `/usr/data/sonix/extras` | about 16 MiB |
+| settings and sign-ins | the player's memory, `/usr/data` | small |
+
+The extras do not fit in the system partition beside the rest, which is why they
+are installed separately. A factory reset in Sonix clears the player's memory,
+the extras included: put the `sonix-extras` folder on a card again afterwards. A
+`sonix-extras` folder with a different `VERSION` replaces the installed extras.
+
+### Not in this version
+
+- **Tidal and Qobuz.** The SD card version reads their application keys from
+  HiBy's own player, which is gone once Sonix replaces HiBy OS.
+- **Your own keys file** (`streaming-keys.ini`, for Podcast Index or a YouTube
+  Music sign-in). It is read only from inside the firmware. Last.fm keys can
+  still be typed in on the player.
+- **A custom boot logo.** The player keeps its own start-up picture.
+- **HiBy OS, and a menu to choose it at start-up.** Sonix is the only system on
+  the player.
+
+## Updates
+
+*Settings > System > Update firmware > Via internet* asks this repository's
+[releases](https://github.com/robrogers/sonix-ap80/releases) for a newer `ap80max.upt`, downloads it, checks its SHA-256
+and flashes it. *From SD card* flashes an `ap80max.upt` you put on the card.
+Updates keep your settings and the extras.
+
+New versions of the [original port](https://github.com/Fos4ity/sonix-ap80) come
+by themselves: once a day a job here looks for a new release there (for
+example `ap80-v2.0.9`), builds it and publishes it as `v2.0.9.1`. If that does not
+work out by itself, it opens an issue in this repository instead.
 
 ## If something goes wrong
 
-- **Sonix does not appear in the menu:** `sonix.sh` is not in the root of the card (see step 1).
-- **HiBy OS stays on the menu picture:** switch off and on and pick HIBY PLAYER right
-  away. The player has little memory and HiBy OS needs a large block of it.
-- **The card does not show up on the computer** after you used *ADB start* in TOOLS:
-  restart the player.
-- **Sonix misbehaves:** right after it happens, leave Sonix and send `sonix/sonix_player.log`
-  and `sonix/sonix_log.txt` from the card with your report. Both are overwritten
-  at the next start.
+- **Sonix misbehaves:** right after it happens, send `.local/sonix_player.log`
+  from the card with your report. It is overwritten at the next start.
+- **The icon packs or extra fonts are missing:** put the `sonix-extras` folder
+  from `sonix-ap80-extras.zip` on the card and start the player with it (see
+  [Install](#install), step 3).
 
-### Going back
+## Going back to HiBy OS
 
-1. Delete `.rockbox/rb_bl_mode.txt` and `sonix/rb_bl_mode.txt` from the card (the
-   last choice of this boot menu). An older menu does not know the SONIX entry: it
-   would show TOOLS and wait for a key instead of starting a player.
-2. Install the original firmware from [Hidizs](https://www.hidizs.net), or Rockbox's
-   patched file, the same way as the boot menu above.
-3. Delete `sonix.sh` and the `sonix` folder from the card if you no longer want them.
+You need a stock firmware file for the AP80 Pro Max, named `ap80max.upt` in the
+root of the card: the original from [Hidizs](https://www.hidizs.net), or the file
+you flashed before Sonix.
 
-If the player shows nothing at all: put the original `ap80max.upt` in the root of
-the card and switch the player on while holding **Power + Next**; this should start
-the firmware update from the card. We have not needed this ourselves, so we cannot
-confirm it.
+- **Sonix works:** *Settings > System > Update firmware > From SD card*.
+- **Sonix does not start** (the player keeps restarting): also put an empty file
+  named `restore-firmware.txt` in the root of the card and switch the player on.
+  Before Sonix starts, the player sees both files, deletes `restore-firmware.txt`
+  and flashes `ap80max.upt` through its recovery system. (Not yet tried on a
+  player.)
 
 ## What you get
 
 Everything Sonix already does is described in [FEATURES.md](FEATURES.md) and in the
 original [README](README.sonix.md). On top of that:
 
-- **Hidizs AP80 Pro Max support.** The 360x640 screen, and running from the SD card
-  instead of from the firmware.
-- **SONIX entry in the boot menu.** Rockbox, Tools, HiBy Player, Sonix.
+- **Hidizs AP80 Pro Max support.** The 360x640 screen, the buttons and the
+  scroll wheel, and Sonix installed in place of HiBy OS.
 - **Rockbox DSP.** Rockbox's sound effects inside Sonix: perceptual bass enhancement
   (PBE), bass and treble, auditory fatigue reduction and Haas surround.
   *Music > gear icon > Rockbox DSP.*
@@ -165,7 +153,8 @@ original [README](README.sonix.md). On top of that:
   *Settings > Appearance.*
 - **Accent colours.** 36 ready-made colours, plus hue and saturation sliders
   for any other. *Settings > Appearance > Accent colour.*
-- **Fonts and icon packs.** 14 fonts and 8 icon packs to choose from, with previews.
+- **Fonts and icon packs.** 14 fonts and 8 icon packs to choose from, with previews
+  (installed once from the extras package, see [Install](#install)).
 - **YouTube Music.** Search, albums, artists, playlists and playback, with no
   account: Wi-Fi is all it needs. The catalogue follows the language you pick in
   Sonix (English: US). Signing in (likes, your playlists) needs your own Google
@@ -180,7 +169,11 @@ original [README](README.sonix.md). On top of that:
 
 ## What changed in each version
 
-The newest version is at the bottom.
+These are the versions of the [original SD card port](https://github.com/Fos4ity/sonix-ap80);
+the newest is at the bottom. Later versions are listed in the original port's
+[releases](https://github.com/Fos4ity/sonix-ap80/releases), and each one arrives
+here as a release of its own (see [Updates](#updates)). Items that only
+concerned its boot menu are left out.
 
 New in 1.6, taken from other Sonix forks (see Credits):
 
@@ -193,7 +186,7 @@ New in 1.6, taken from other Sonix forks (see Credits):
   *Appearance.* The skins, fonts and icon packs above are all still there.
 - **Audiobookshelf**: browse your server, download books to the card, progress
   synced back. **Navidrome / Subsonic**: browse, stream, playlists and an offline
-  cache. Both under *Streaming*; both keep their sign-in on the card.
+  cache. Both under *Streaming*.
 - **Smaller things**: A-Z index in long lists, hold a button to seek, stop after the
   current track, hidden Wi-Fi networks, the browser remembers its folder, the date
   on the lock screen, a question before adding a track to a playlist twice, and a
@@ -219,19 +212,13 @@ New in 1.7:
 
 New in 1.8:
 
-- **Straight into Sonix.** *Settings > System > Boot straight into Sonix* skips
-  the boot menu; hold any button other than Power at start to get the menu back.
-  Needs the boot menu from this release.
-- **Qobuz and Tidal without a keys file.** Sonix reads the application keys from
-  the stock player on your own device each time it starts; nothing is shipped
-  and nothing is written to the card. Playback needs a subscription with the
-  service, as everywhere.
+- **Qobuz and Tidal without a keys file**, read from HiBy's own player. That
+  player is no longer on the device once Sonix replaces HiBy OS, so here they
+  are off (see [Not in this version](#not-in-this-version)).
 - **Eighteen more AutoEQ targets** from PEQdB, picked from a list, and a
   **bit-perfect button** for the control centre.
 - **Faster start.** An icon pack is decoded once and kept on the card, and the
   on-screen keyboards are built when first opened instead of all at startup.
-- **Boot menu**: HiBy OS no longer hangs on a frozen picture when it is chosen
-  after a long wait in the menu; the menu restarts the player into it instead.
 
 New in 1.9:
 
@@ -239,15 +226,10 @@ New in 1.9:
   page. Without keys it opens a step-by-step guide made for the 360x640 screen:
   a QR code to Last.fm's API page, what to fill in, and a screen to type the
   API key and shared secret on the player. Last.fm starts at once and asks you
-  to sign in. The keys are your own and stay on your card. If you would rather
-  type them on a computer, copy `streaming-keys.ini.example` in
-  `sonix/resource/components` to `streaming-keys.ini` and fill it in.
+  to sign in. The keys are your own and stay on the player.
 - **From upstream Sonix 1.3.3**: the length of every track in the library lists
   (shown after the next full scan), Norwegian and Ukrainian (with a Ukrainian
   keyboard), and a Hebrew font.
-- **Boot menu**: Sonix and Rockbox no longer go missing from the menu after a
-  cold power-on with a slow SD card. The menu shows at once and adds them as
-  soon as the card is ready.
 
 Also in 1.9, more from other Sonix forks (see Credits):
 
@@ -310,9 +292,7 @@ New in 2.0:
   start screen no longer flickers.
 - **Shorter notes** under the settings in all 14 languages, and no settings that
   appeared on two pages.
-- **Fixes**: *Boot straight into Sonix* no longer gets stuck greyed out, and it
-  waits while the computer has the card over USB; the text look's long names
-  scroll instead of being cut off.
+- **Fix**: the text look's long names scroll instead of being cut off.
 
 New in 2.0.1:
 
@@ -397,7 +377,7 @@ New in 2.0.8:
 - **Find tags online.** On an album page tap the magnifier in the corner, or
   choose *Find tags online* in a track's menu. Sonix searches MusicBrainz,
   shows the albums it found and the new titles, and *Apply* fixes them. The
-  fixes are kept in Sonix's library (`sonix/tag_fixes.txt`), so your music
+  fixes are kept in Sonix's library, so your music
   files are never changed; *Original tags* at the top of the results undoes
   them. Needs Wi-Fi.
 - **Filter field in the lists.** Albums, artists and the other library lists
@@ -427,78 +407,64 @@ mr-f0xx (see Credits). Your sign-ins, keys and settings are kept by the update.
 
 ```
 power on
-   └── boot menu (Rockbox bootloader + our patch)
-         ├── ROCKBOX       Rockbox, from the SD card
-         ├── TOOLS         Rockbox's tools screen
-         ├── HIBY PLAYER   the original firmware
-         └── SONIX         runs sonix.sh from the SD card  ← added by this fork
+   └── HiBy's kernel and drivers, unchanged
+         └── sonix_player.sh            in place of HiBy's player
+               ├── ap80max.upt + restore-firmware.txt on the card?
+               │     └── yes: flash it through the recovery system
+               └── Sonix (/usr/bin/sonix_player)
+                     └── sonix-extras/ on the card with a new VERSION?
+                           └── yes: copy it to /usr/data/sonix/extras
 ```
 
-This repository holds **source code, patches and scripts only**, no firmware.
-The ready-made files are on the [Releases](https://github.com/Fos4ity/sonix-ap80/releases)
-page; you can also build everything yourself.
+The firmware is HiBy's own update file with the player swapped:
+[`ap80/make_internal_upt.sh`](ap80/make_internal_upt.sh) takes a stock
+`ap80max.upt`, removes HiBy's player and its interface, puts Sonix and its
+resources in their place, and packs the update file again. The kernel, the
+drivers and the recovery system are HiBy's, untouched.
+
+This repository holds **source code and scripts only**, no firmware. The ready-made
+files are on the [Releases](https://github.com/robrogers/sonix-ap80/releases) page; they are built by GitHub from this
+repository, which downloads the stock firmware while it builds.
 
 ## Build it yourself
 
-You need a Linux PC (or WSL on Windows) to build. Allow an hour or two the first
-time, most of it is the compiler building itself.
+GitHub builds it for you: fork this repository, then *Actions > Build internal
+firmware > Run workflow* with a version such as `2.0.8.2`, and tick *release* to
+publish it. A push to `internal-install` makes a test build (version
+`0.0.<run>`), which you download from the run's page.
 
-**0. Install Rockbox first.** Follow the official
-[Rockbox guide for the AP80 Pro Max](https://www.rockbox.org/wiki/HidizsPort). After
-this you already have a boot menu with ROCKBOX, TOOLS and HIBY PLAYER.
-
-**1. Build Sonix.**
+By hand, on a Linux PC (or WSL on Windows); the first build takes a while, most
+of it the compiler building itself:
 
 ```
-git clone -b ap80 https://github.com/Fos4ity/sonix-ap80.git
+git clone https://github.com/robrogers/sonix-ap80.git
 cd sonix-ap80/sonix-player
-make -j8 target
-```
-
-**2. Put it on the SD card.**
-
-```
+make -j8 target INTERNAL=1
 cd ..
-./ap80/make_sdcard.sh
+sudo ./ap80/make_internal_upt.sh ap80max-stock.upt 2.0.8.2
 ```
 
-Copy the *contents* of `ap80/out/` to the root of the SD card. You get `sonix.sh`
-and a `sonix` folder there.
+You supply the stock firmware file. The script checks that Sonix was built with
+`INTERNAL=1`, that the firmware is the kind it knows, and that the result fits the
+45 MiB system partition, and stops otherwise. The results are in
+`ap80/out-internal/`. More in [ap80/INTERNAL.md](ap80/INTERNAL.md) and
+[ap80/BUILD.md](ap80/BUILD.md).
 
-**3. Try it, without flashing anything.** In the boot menu choose
-**TOOLS > Run script > sonix.sh**. Sonix starts. If this is enough for you, stop here.
-
-**4. Optional: add SONIX to the boot menu.** This is the only step that writes to the
-player's firmware. Read [ap80/BUILD.md](ap80/BUILD.md), it is short:
-
-```
-# build the boot menu from Rockbox + our patch   -> bootloader.ap80max
-# then put it into YOUR firmware file:
-./ap80/make_upt.sh ap80max.upt bootloader.ap80max
-```
-
-Put the resulting file on the SD card as `ap80max.upt` and install it in HiBy OS:
-*System Settings > Firmware Update > via SD Card*.
-
-Going back is the same as for the ready-made files, see [Going back](#going-back).
 Everything here is provided **as is, with no warranty**, as the GPL says.
 
 ## What is in this repository
 
 | Where | What |
 |---|---|
-| `sonix-player/` | Sonix Player source with the AP80 changes (one commit per feature on the `ap80` branch) |
-| `ap80/bootloader/` | Patch for the Rockbox boot menu, and a script to try a build without flashing |
-| `ap80/make_upt.sh` | Puts the boot menu into a firmware file you supply |
-| `ap80/make_sdcard.sh` | Collects everything that goes on the SD card |
-| `ap80/sdcard/` | `sonix.sh` and the extra resources: fonts, icon packs, skins |
+| `sonix-player/` | Sonix Player source with the AP80 changes |
+| `ap80/make_internal_upt.sh` | Builds the firmware with Sonix in place of HiBy OS, and the extras package |
+| `ap80/INTERNAL.md` | Details of this version |
+| `ap80/sdcard/sonix-resource-overlay/` | The AP80's resources: skins, icon packs, fonts |
+| `.github/workflows/internal-firmware.yml` | Builds and publishes the firmware |
+| `.github/workflows/follow-upstream.yml` | Picks up new versions of the original port every day |
 | `ap80/tools/` | Scripts that generated the Not a Thing icon tiles and the Doto font variant |
-| `docs/`, `tools/`, `screenshots/`, `scripts/` | Notes, host tests and pictures that came with the merged Sonix forks (Audiobookshelf, auto sleep timer) and upstream's language check |
-| `ap80/BUILD.md` | Build details |
-
-Want the changes against upstream Sonix? This branch is based on upstream Sonix 1.3.3
-(commit `c54f8e4`): `git diff c54f8e4 ap80 -- sonix-player` gives you all of them as
-one patch, and `git log --no-merges c54f8e4..ap80` lists the commits one by one.
+| `ap80/bootloader/`, `ap80/make_upt.sh`, `ap80/make_sdcard.sh`, `ap80/sdcard/sonix.sh`, `ap80/BUILD.md` | From the original port's SD card version; not used by this one |
+| `docs/`, `tools/`, `screenshots/`, `scripts/` | Notes, host tests and pictures that came with the merged Sonix forks and upstream's language check |
 
 ## Credits: what we borrowed and from whom
 
@@ -507,9 +473,9 @@ This fork stands on other people's work. Thank you.
 | What | From | Author(s) | Licence |
 |---|---|---|---|
 | The player itself | [Sonix Player](https://github.com/Tartarus6/sonix-player) | Tartarus6, started by Jepl4r / M4ttia | GPL v3 |
-| Boot menu | Rockbox, [`bootloader/hibyos_linux.c`](https://github.com/Rockbox/rockbox/blob/master/bootloader/hibyos_linux.c) | Amaury Pouly, Marcin Bukat, Roman Stolyarov, Solomon Peachy | GPL v2 or later |
-| AP80 Pro Max port of Rockbox | [Rockbox HidizsPort](https://www.rockbox.org/wiki/HidizsPort) | the Rockbox team | GPL v2 or later |
-| Firmware repacking script | Rockbox, [`tools/r1_patcher/r1_patcher.sh`](https://github.com/Rockbox/rockbox/blob/master/tools/r1_patcher/r1_patcher.sh) | the Rockbox team | GPL v2 or later |
+| The AP80 Pro Max port of Sonix | [Fos4ity/sonix-ap80](https://github.com/Fos4ity/sonix-ap80) | Fos4ity | GPL v3 |
+| Installing Sonix in place of HiBy OS (the idea and the packer this one follows) | [Sonix Player](https://github.com/Tartarus6/sonix-player) `sonix-packer/` | the Sonix authors | GPL v3 |
+| Firmware repacking (the update file's chunk format) | Rockbox, [`tools/r1_patcher/r1_patcher.sh`](https://github.com/Rockbox/rockbox/blob/master/tools/r1_patcher/r1_patcher.sh) | the Rockbox team | GPL v2 or later |
 | Bass enhancement (PBE) | Rockbox, [`lib/rbcodec/dsp/pbe.c`](https://github.com/Rockbox/rockbox/blob/master/lib/rbcodec/dsp/pbe.c) | Chiwen Chang | GPL v2 or later |
 | Auditory fatigue reduction | Rockbox, [`lib/rbcodec/dsp/afr.c`](https://github.com/Rockbox/rockbox/blob/master/lib/rbcodec/dsp/afr.c) | Chiwen Chang | GPL v2 or later |
 | Haas surround | Rockbox, [`lib/rbcodec/dsp/surround.c`](https://github.com/Rockbox/rockbox/blob/master/lib/rbcodec/dsp/surround.c) | Chiwen Chang | GPL v2 or later |
@@ -545,8 +511,8 @@ All product names belong to their owners.
 
 ## Support
 
-If this port is useful to you, you can
-[buy me a coffee](https://buymeacoffee.com/Fos4). It is entirely optional.
+The AP80 Pro Max port is the work of Fos4ity. If it is useful to you, you can
+[buy them a coffee](https://buymeacoffee.com/Fos4). It is entirely optional.
 
 The player itself is the work of the Sonix authors. If you like Sonix, please
 support them too: [Ko-fi of the original author](https://ko-fi.com/m4ttia59438),
@@ -555,5 +521,6 @@ and see the [upstream project](https://github.com/Tartarus6/sonix-player).
 ## Licence
 
 GPL v3, the same as Sonix Player, see [LICENSE](LICENSE). The parts taken from
-Rockbox are GPL v2 *or later*, which allows using them under v3. The boot menu
-patch and `ap80/make_upt.sh` stay GPL v2 or later, like the Rockbox files they change.
+Rockbox are GPL v2 *or later*, which allows using them under v3. The files left
+from the SD card version's boot menu (`ap80/bootloader/`, `ap80/make_upt.sh`) stay
+GPL v2 or later, like the Rockbox files they change.

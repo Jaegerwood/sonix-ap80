@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Our README describes the internal install; the original port's edits to
+# its own README are not merged in (follow-upstream.yml sets the driver up).
+README.md merge=ours

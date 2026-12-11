@@ -71,6 +71,9 @@ jobs:
           tag="${{ steps.latest.outputs.tag }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # README.md merge=ours (.gitattributes): this fork's README is kept
+          # whatever the original port writes into its own.
+          git config merge.ours.driver true
           git fetch --no-tags "https://github.com/$UPSTREAM.git" "refs/tags/$tag:refs/upstream/$tag"
           if ! git merge --no-edit -m "Merge $tag of $UPSTREAM" "refs/upstream/$tag"; then
             git merge --abort || true
