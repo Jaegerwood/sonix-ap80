@@ -22,6 +22,10 @@ on:
         default: false
   push:
     tags: ["v*"]
+    # Test builds: every push to this branch, version 0.0.<run number>, never
+    # released. (A workflow can be started by hand only from the default
+    # branch, which this fork keeps as upstream's.)
+    branches: ["internal-install"]
 
 permissions:
   contents: write
@@ -45,7 +49,9 @@ jobs:
       - name: Version
         id: v
         run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
+          if [ "${{ github.ref_type }}" = "branch" ] && [ "${{ github.event_name }}" = "push" ]; then
+            v="0.0.${{ github.run_number }}"
+          elif [ "${{ github.event_name }}" = "push" ]; then
             v="${GITHUB_REF_NAME#v}"
           else
             v="${{ inputs.version }}"
@@ -100,7 +106,7 @@ jobs:
             out/sonix-ap80-extras.zip
 
       - name: Release
-        if: github.event_name == 'push' || inputs.release
+        if: github.ref_type == 'tag' || inputs.release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
