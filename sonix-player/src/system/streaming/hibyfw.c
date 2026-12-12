@@ -256,6 +256,13 @@ static long source_read(fw_t *fw, uint64_t off, unsigned char *buf, size_t len) 
 			fail(fw, "Cannot read the firmware file");
 			return -1;
 		}
+#ifdef HIBYFW_STANDALONE
+		// The host test's stand-in for a server that sends less than asked:
+		// the reader must ask again rather than give up.
+		if (getenv("HIBYFW_SHORT_READS") && got > 8192) {
+			got -= 4096 + (size_t)(off % 4093);
+		}
+#endif
 		return (long)got;
 	}
 #ifndef HIBYFW_STANDALONE
@@ -275,7 +282,9 @@ static long source_read(fw_t *fw, uint64_t off, unsigned char *buf, size_t len) 
 			fail(fw, "Cancelled");
 			return -1;
 		}
-		ok = http_request(fw->url, &req, &body, &body_len, len, 60, &status);
+		// One byte over: http.c keeps room for a terminating NUL within the
+		// limit, and a reply that fills the limit exactly loses its last read.
+		ok = http_request(fw->url, &req, &body, &body_len, len + 1, 60, &status);
 		// A server that ignores Range answers 200 with the whole file from its
 		// start: only right for a read that starts there.
 		if (ok && !(status == 206 || (status == 200 && off == 0))) {
@@ -324,14 +333,21 @@ static bool fw_read(fw_t *fw, uint64_t off, void *dst, size_t len) {
 			}
 			uint64_t start = off - off % WIN_SIZE;
 			long got = source_read(fw, start, fw->win[victim].buf, WIN_SIZE);
+			if (got >= 0 && off >= start + (uint64_t)got) {
+				// Less came back than asked for, and not as far as `off`: ask
+				// again from there. Only nothing at all means the end.
+				start = off;
+				got = source_read(fw, start, fw->win[victim].buf, WIN_SIZE);
+				if (got == 0) {
+					return fail(fw, "The firmware file is cut short");
+				}
+			}
 			if (got < 0) {
+				fw->win[victim].len = 0;
 				return false;
 			}
 			fw->win[victim].off = start;
 			fw->win[victim].len = (size_t)got;
-			if (off >= start + (uint64_t)got) {
-				return fail(fw, "The firmware file is cut short");
-			}
 			hit = victim;
 		}
 		fw->win[hit].age = ++fw->tick;

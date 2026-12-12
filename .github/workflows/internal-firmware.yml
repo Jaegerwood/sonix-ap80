@@ -113,6 +113,9 @@ jobs:
              -o hibyfw_test sonix-player/tools/hibyfw_test.c sonix-player/src/system/streaming/hibyfw.c
           ./hibyfw_test stock.upt hiby_player.test
           echo "be3a36eb71c1a33b6b2b96627f3f99c5f0dbd55adbea2f0c3254849076046608  hiby_player.test" | sha256sum -c -
+          # Again with every read coming back short, as a server may send it.
+          HIBYFW_SHORT_READS=1 ./hibyfw_test stock.upt hiby_player.test
+          echo "be3a36eb71c1a33b6b2b96627f3f99c5f0dbd55adbea2f0c3254849076046608  hiby_player.test" | sha256sum -c -
           rm -f hiby_player.test
 
       - name: Build Sonix (internal)
