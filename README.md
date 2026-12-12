@@ -246,6 +246,9 @@ version they are built on (2.0.8) plus a fourth number.
 - **2.0.8.8**: Last.fm sign-in: the screen stays on while the QR code is shown,
   and when no code arrives it says why (from Tartarus6 and CookieCaptainD's
   Sonix Player). A weekly check here warns when Hidizs's download moves.
+- **2.0.8.9**: updates now come from `Jaegerwood/sonix-ap80`, this repository's
+  new name. Older versions still find them through GitHub's redirect from the
+  old name; update once to stop depending on it.
 
 The original port's own versions, and what each one brought, are listed in
 [INCLUDED.md](INCLUDED.md#changes-in-each-version-of-the-original-port).
