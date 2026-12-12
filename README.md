@@ -262,6 +262,14 @@ version they are built on (2.0.8) plus a fourth number.
   The four choices before all selected the same filter: the chip has only these
   two (its datasheet's `FILTER_SHAPE` values 000 and 110), and Hidizs's own
   firmware also switches between just these two, under three names.
+- **2.1.0.1**: everything in the original port's 2.1: listening statistics,
+  Discover, star ratings, the Cover player, audiobook chapters, no more cut-off
+  track starts on the DAC, gapless on by default, and more (see
+  [INCLUDED.md](INCLUDED.md#changes-in-each-version-of-the-original-port)).
+  Discover sends the names of your most played artists to Deezer, and only
+  when you open it ([what each online feature sends](INCLUDED.md#online-services-and-your-privacy)).
+  Your filter choice starts again at *Fast roll-off, linear phase*: 2.1 keeps
+  the ES9219's filter under a setting of its own.
 
 The original port's own versions, and what each one brought, are listed in
 [INCLUDED.md](INCLUDED.md#changes-in-each-version-of-the-original-port).
