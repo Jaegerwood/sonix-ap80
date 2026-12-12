@@ -143,6 +143,34 @@ bool alsa_board_is_cs43131(void) {
 	return answer != 0;
 }
 
+// ---------------------------------------------------------------------------
+// The AP80 Pro Max's audio board
+//
+// ESS ES9219 (codec_es9219_v2.ko) behind the card x1600_hidizs_ap80max_card.ko.
+// The codec's controls: Left/Right Playback Volume, Mute Output, Soft Mute,
+// Digital Filter, DOP_EN, MQA Enable/Lock and four THD trims. No NOS_EN and no
+// DRE_EN, so those two switches have nothing to drive.
+//
+// "Digital Filter" takes 0..6, but its put handler passes 6 through and turns
+// every other value into 0 before writing the filter-shape bits: the chip is
+// given only two shapes. The stock player does the same: "fast rolloff
+// (default)" writes 0, "slow rolloff" and "minimum phase" both write 6.
+// ---------------------------------------------------------------------------
+
+// The codec module's sysfs entry names the board when sysinfo does not.
+#define ES9219_MODULE_NODE "/sys/module/codec_es9219_v2"
+
+bool alsa_board_is_es9219(void) {
+	static int answer = -1;
+	if (answer < 0) {
+		const sysinfo_model_t *model = sysinfo_model();
+		answer = model ? model->es9219 : access(ES9219_MODULE_NODE, F_OK) == 0;
+	}
+	return answer != 0;
+}
+
+int alsa_dac_filter_count(void) { return alsa_board_is_es9219() ? 2 : 4; }
+
 static bool lineout_on;
 static int lineout_saved_percent = -1;
 static int lineout_jack; // the jack the mode was switched on for
@@ -465,18 +493,10 @@ int alsa_output_key(void) { return detect_output() * 2 + (want_balance_lineout()
 // FILTER_SHAPE (register 7, bits 7:5): 000 linear phase fast roll-off and 110
 // hybrid fast roll-off; the rest are reserved. Hidizs's driver accepts 0..6
 // but passes 6 through and turns everything else into 0, and HiBy's own player
-// writes only 0 or 6. So menu index 0 writes 0, index 1 writes 6.
+// writes only 0 or 6. So menu index 0 writes 0, index 1 writes 6. (Fos4ity's
+// 2.1 does the same and calls the second "slow roll-off"; the datasheet
+// name is used here.)
 static int current_filter = -1;
-
-bool alsa_dac_is_es9219(void) {
-	static int answer = -1;
-	if (answer < 0) {
-		answer = strstr(sysinfo_dac_info(), "ES9219") != NULL;
-	}
-	return answer != 0;
-}
-
-int alsa_dac_filter_count(void) { return alsa_dac_is_es9219() ? 2 : 4; }
 
 void set_dac_filter(int filter) {
 	if (filter < 0 || filter >= alsa_dac_filter_count()) {
@@ -486,7 +506,7 @@ void set_dac_filter(int filter) {
 		return; // same reasoning as the output switch: never poke it idly
 	}
 	current_filter = filter;
-	int value = alsa_dac_is_es9219() ? (filter ? 6 : 0) : filter;
+	int value = alsa_board_is_es9219() ? (filter == 1 ? 6 : 0) : filter;
 	alsa_set_control("Digital Filter", value);
 	printf("set dac filter to %d (control value %d)\n", filter, value);
 }
@@ -498,15 +518,17 @@ int get_dac_filter(void) { return current_filter < 0 ? 0 : current_filter; }
 // filter and the output route: never poke the codec idly mid-stream.
 static int current_dre = -1;
 
-// DRE does not exist on the CS43131 board: it stays off there and nothing is
-// written.
+// DRE does not exist on the CS43131 board or on the ES9219: it stays off there
+// and nothing is written.
+static bool board_has_dre(void) { return !alsa_board_is_cs43131() && !alsa_board_is_es9219(); }
+
 void set_dac_dre(int enabled) {
-	enabled = enabled && !alsa_board_is_cs43131() ? 1 : 0;
+	enabled = enabled && board_has_dre() ? 1 : 0;
 	if (enabled == current_dre) {
 		return;
 	}
 	current_dre = enabled;
-	if (alsa_board_is_cs43131() || !alsa_control_exists("DRE_EN")) {
+	if (!board_has_dre() || !alsa_control_exists("DRE_EN")) {
 		return;
 	}
 	alsa_set_control("DRE_EN", enabled);
@@ -514,7 +536,7 @@ void set_dac_dre(int enabled) {
 }
 
 int get_dac_dre(void) {
-	if (alsa_board_is_cs43131()) {
+	if (!board_has_dre()) {
 		return 0;
 	}
 	return current_dre < 0 ? 1 : current_dre;
@@ -522,15 +544,16 @@ int get_dac_dre(void) {
 
 // The DAC's non-oversampling mode, the ALSA "NOS_EN" switch the stock player
 // writes (decompile FUN_004820e0, settings case 0x7e). Same cached contract.
+// The ES9219 has no such mode: it stays off there and nothing is written.
 static int current_nos = -1;
 
 void set_dac_nos(int enabled) {
-	enabled = enabled ? 1 : 0;
+	enabled = enabled && !alsa_board_is_es9219() ? 1 : 0;
 	if (enabled == current_nos) {
 		return;
 	}
 	current_nos = enabled;
-	if (!alsa_control_exists("NOS_EN")) {
+	if (alsa_board_is_es9219() || !alsa_control_exists("NOS_EN")) {
 		return;
 	}
 	alsa_set_control("NOS_EN", enabled);

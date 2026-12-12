@@ -24,6 +24,14 @@ int detect_output(void); // the "Output Port Switch" value for what is plugged i
 // goes to the chip by another way. See alsa-controls.c.
 bool alsa_board_is_cs43131(void);
 
+// True on the Hidizs AP80 Pro Max: an ESS ES9219 instead of the CS43198. Its
+// driver has "Digital Filter" but no NOS_EN and no DRE_EN, and of the filter
+// values it keeps only two (see set_dac_filter()).
+bool alsa_board_is_es9219(void);
+
+// How many digital filters the DAC offers: 4, or 2 on the ES9219.
+int alsa_dac_filter_count(void);
+
 // The route on the OTHER physical socket, where the route is parked before a
 // suspend. Routes 1 and 2 are the two faces of the 3.5 mm one and the driver
 // runs nothing between them, so a partner picked by "any different number"
@@ -60,18 +68,11 @@ void alsa_output_reinit_leave_thread(void);
 void alsa_wait_output_reinit(void);
 void set_volume(long volume);
 
-// The DAC's digital filter (0..3, see alsa-controls.c). Written only when
-// it changes.
-// `filter` is the index in the Filters menu, 0 .. alsa_dac_filter_count()-1;
-// an index the DAC does not have falls back to 0.
+// The DAC's digital filter: the index in the Filters menu,
+// 0 .. alsa_dac_filter_count()-1 (see alsa-controls.c); an index the DAC does
+// not have falls back to 0. Written only when it changes.
 void set_dac_filter(int filter);
 int get_dac_filter(void);
-
-// How many digital filters the DAC offers: 4 on the CS43198 and CS43131, 2 on
-// the AP80 Pro Max's ES9219 (linear phase fast roll-off, hybrid fast
-// roll-off; see alsa-controls.c).
-int alsa_dac_filter_count(void);
-bool alsa_dac_is_es9219(void);
 
 // The DAC's Dynamic Range Enhancement ("DRE_EN", 0/1). Written only when it
 // changes; the stock player has it on.
