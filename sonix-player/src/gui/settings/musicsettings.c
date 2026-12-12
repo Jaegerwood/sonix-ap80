@@ -62,8 +62,17 @@ static const char *const FILTER_NAMES[4] = {
 	"musicsettings_slow_roll_off_phase_compensated",
 };
 
+// The ES9219's two (see alsa-controls.c).
+static const char *const FILTER_NAMES_ES9219[2] = {
+	"musicsettings_filter_es_linear_fast",
+	"musicsettings_filter_es_hybrid_fast",
+};
+
 static void refresh_filter_checks(void) {
 	int active = (int)config_get_int("audio", "dac_filter", 0);
+	if (active < 0 || active >= alsa_dac_filter_count()) {
+		active = 0; // what set_dac_filter() falls back to
+	}
 	for (int i = 0; i < 4; i++) {
 		if (filter_checks[i]) {
 			lv_label_set_text(filter_checks[i], i == active ? "\xE2\x9C\x93" : "");
@@ -85,8 +94,9 @@ static void build_filter_page(gui_config_t *cfg) {
 	dacfilter_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(dacfilter_screen, cfg, "musicsettings_filters");
 
-	for (int i = 0; i < 4; i++) {
-		settingsrow_add(container, FILTER_NAMES[i], &filter_checks[i], filter_row_cb, (void *)(intptr_t)i);
+	const char *const *names = alsa_dac_is_es9219() ? FILTER_NAMES_ES9219 : FILTER_NAMES;
+	for (int i = 0; i < alsa_dac_filter_count(); i++) {
+		settingsrow_add(container, names[i], &filter_checks[i], filter_row_cb, (void *)(intptr_t)i);
 		lv_obj_set_style_text_font(filter_checks[i], &font_ui_26, 0);
 	}
 

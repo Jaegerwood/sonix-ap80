@@ -62,8 +62,16 @@ void set_volume(long volume);
 
 // The DAC's digital filter (0..3, see alsa-controls.c). Written only when
 // it changes.
+// `filter` is the index in the Filters menu, 0 .. alsa_dac_filter_count()-1;
+// an index the DAC does not have falls back to 0.
 void set_dac_filter(int filter);
 int get_dac_filter(void);
+
+// How many digital filters the DAC offers: 4 on the CS43198 and CS43131, 2 on
+// the AP80 Pro Max's ES9219 (linear phase fast roll-off, hybrid fast
+// roll-off; see alsa-controls.c).
+int alsa_dac_filter_count(void);
+bool alsa_dac_is_es9219(void);
 
 // The DAC's Dynamic Range Enhancement ("DRE_EN", 0/1). Written only when it
 // changes; the stock player has it on.

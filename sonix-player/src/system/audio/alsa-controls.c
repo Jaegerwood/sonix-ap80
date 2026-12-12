@@ -454,22 +454,41 @@ static bool want_balance_lineout(void) { return lineout_on && detect_output() ==
 // would leave the stream on the old configuration until the next track.
 int alsa_output_key(void) { return detect_output() * 2 + (want_balance_lineout() ? 1 : 0); }
 
-// The DAC's four digital interpolation filters, the ALSA "Digital Filter"
-// control the stock player writes (0..3), on both boards:
+// The DAC's digital interpolation filters, the ALSA "Digital Filter" control.
+//
+// CS43198 and CS43131: four, written as the menu index (0..3), as the stock
+// player does:
 //   0 fast roll-off, low latency      1 fast roll-off, phase compensated
 //   2 slow roll-off, low latency      3 slow roll-off, phase compensated
+//
+// ES9219 (AP80 Pro Max): two. Its datasheet defines only two values of
+// FILTER_SHAPE (register 7, bits 7:5): 000 linear phase fast roll-off and 110
+// hybrid fast roll-off; the rest are reserved. Hidizs's driver accepts 0..6
+// but passes 6 through and turns everything else into 0, and HiBy's own player
+// writes only 0 or 6. So menu index 0 writes 0, index 1 writes 6.
 static int current_filter = -1;
 
+bool alsa_dac_is_es9219(void) {
+	static int answer = -1;
+	if (answer < 0) {
+		answer = strstr(sysinfo_dac_info(), "ES9219") != NULL;
+	}
+	return answer != 0;
+}
+
+int alsa_dac_filter_count(void) { return alsa_dac_is_es9219() ? 2 : 4; }
+
 void set_dac_filter(int filter) {
-	if (filter < 0 || filter > 3) {
-		return;
+	if (filter < 0 || filter >= alsa_dac_filter_count()) {
+		filter = 0; // e.g. a setting saved by the four-filter menu
 	}
 	if (filter == current_filter) {
 		return; // same reasoning as the output switch: never poke it idly
 	}
 	current_filter = filter;
-	alsa_set_control("Digital Filter", filter);
-	printf("set dac filter to %d\n", filter);
+	int value = alsa_dac_is_es9219() ? (filter ? 6 : 0) : filter;
+	alsa_set_control("Digital Filter", value);
+	printf("set dac filter to %d (control value %d)\n", filter, value);
 }
 
 int get_dac_filter(void) { return current_filter < 0 ? 0 : current_filter; }
