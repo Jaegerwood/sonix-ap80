@@ -113,6 +113,11 @@ cat > "$root/usr/bin/sonix_player.sh" << 'EOS'
 killall    sonix_player >/dev/null 2>&1
 killall -9 sonix_player >/dev/null 2>&1
 
+# The folders the card and USB drives are mounted on. HiBy's sys_server mounts
+# the card on /data/mnt/sd_0 and creates only the last folder; HiBy's player
+# made the rest, and a factory reset (rm -rf /data/*) took them away.
+mkdir -p /data/mnt/sd_0 /data/mnt/usb 2>/dev/null
+
 # The way back that does not need Sonix to work: a card carrying ap80max.upt
 # (e.g. the stock firmware) and an empty file restore-firmware.txt flashes that
 # file through the recovery system, the same way Sonix's own "Update firmware"
@@ -200,6 +205,32 @@ reboot
 EOS
 chmod 0755 "$root/usr/bin/sonix_player.sh"
 sed -i 's#/usr/bin/hiby_player\.sh#/usr/bin/sonix_player.sh#g' "$init"
+
+# The factory reset (/usr/bin/recovery_all.sh, run at boot by S39) empties
+# /data with rm -rf. /data/mnt holds the mount points of the microSD card and
+# USB drives: if anything were mounted there by then, it would be erased. Skip
+# it in both of the script's ways of deleting.
+rec="$root/usr/bin/recovery_all.sh"
+python3 - "$rec" << 'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old1 = "\t\tif [ \"$file\" != 'usrlocal_media.db' ];then\n"
+new1 = "\t\tif [ \"$file\" != 'usrlocal_media.db' ] && [ \"$file\" != 'mnt' ];then\n"
+old2 = "else\n\trm -rf /data/*\n"
+new2 = ("else\n"
+        "\t# Sonix: never /data/mnt, where the card and USB drives are mounted\n"
+        "\tfor file in `ls /data/`\n"
+        "\tdo\n"
+        "\t\tif [ \"$file\" != 'mnt' ];then\n"
+        "\t\t\trm -rf \"/data/\"$file\n"
+        "\t\tfi\n"
+        "\tdone\n")
+assert s.count(old1) == 1 and s.count(old2) == 1, "recovery_all.sh has changed"
+s = s.replace(old1, new1).replace(old2, new2)
+open(p, "w").write(s)
+PY
+grep -q "rm -rf /data/\*" "$rec" && { echo "$rec still empties /data/mnt" >&2; exit 1; }
 grep -q 'hiby_player' "$init" && { echo "$init still mentions hiby_player" >&2; exit 1; }
 chmod 0755 "$init"
 

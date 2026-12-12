@@ -196,6 +196,10 @@ work out by itself, it opens an issue in this repository instead.
   `hiby-firmware.upt` way above. If Hidizs moves its download, the button stops
   working until an update here points it to the new place; the card way still
   works.
+- **The card is not found, the battery shows `--%` and USB does nothing,
+  all at once:** the power chip is stuck, and an ordinary restart does not
+  reset it. Hold the power button for about 15 seconds, until the player is
+  fully off, wait a minute and switch it on again.
 - **The icon packs or extra fonts are missing:** put the `sonix-extras` folder
   from `sonix-ap80-extras.zip` on the card and start the player with it (see
   [Install](#install), step 3).
