@@ -494,6 +494,31 @@ The YouTube Music, list filter, natural sort, standby slider and visualizer
 work comes from other Sonix forks, by Triana Yulianto, CookieCaptainD and
 mr-f0xx (see Credits). Your sign-ins, keys and settings are kept by the update.
 
+### Versions of this internal install
+
+These are the releases of this fork itself, numbered after the original port's
+version they are built on (2.0.8) plus a fourth number.
+
+- **2.0.8.1**: Sonix installed in the player's memory in place of HiBy OS,
+  flashed like any firmware update and updated from this repository's releases
+  (*Update firmware > Via internet*).
+- **2.0.8.2**: your own `streaming-keys.ini` is read from the root of the card.
+- **2.0.8.3**: Qobuz and Tidal can take their keys from a copy of HiBy's player
+  (`hiby_player`) on the card.
+- **2.0.8.4**: the keys file and the player copy are picked up on the first
+  start, not only after a second restart.
+- **2.0.8.5**: *Set up Qobuz & Tidal*: one button fetches what Qobuz and Tidal
+  need from Hidizs's own firmware over Wi-Fi, or from `hiby-firmware.upt` on
+  the card.
+- **2.0.8.6**: fix: *Set up Qobuz & Tidal* over Wi-Fi stopped with *The firmware
+  file is cut short*.
+- **2.0.8.7**: a factory reset no longer touches the card, even when it is
+  inside; the card's mount folder is put back after a reset; a card put in
+  after the player has started now shows up as a drive on a PC.
+- **2.0.8.8**: Last.fm sign-in: the screen stays on while the QR code is shown,
+  and when no code arrives it says why (from Tartarus6 and CookieCaptainD's
+  Sonix Player). A weekly check here warns when Hidizs's download moves.
+
 ## How it works
 
 ```
