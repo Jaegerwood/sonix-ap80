@@ -9,7 +9,10 @@ Sonix forks it took them from. This fork adds the installation itself, see the
 
 - What Sonix itself does: [FEATURES.md](FEATURES.md) (written for the SD card
   version; where it mentions the boot menu, HiBy OS or *Update Sonix*, the
-  [README](README.md) says how it works here).
+  [README](README.md) says how it works here). Its *DAC settings* line lists
+  DRE and NOS: on this player, whose DAC is an ESS ES9219, they are not shown
+  (since 2.0.8.10), because the chip has neither. The filters, high gain and
+  DSD gain compensation are there.
 - What the AP80 Pro Max port adds: below.
 
 https://github.com/user-attachments/assets/0696cef4-4f2b-4466-b268-2802ee65116c

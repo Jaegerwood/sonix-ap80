@@ -160,6 +160,10 @@ the extras included: put the `sonix-extras` folder on a card again afterwards. A
 
 ### Not in this version
 
+- **NOS and DAC DRE.** Sonix shows them on players whose DAC has them; the
+  AP80 Pro Max's ESS ES9219 does not. *Music > Filters* works, but its four
+  choices are named after another DAC; which ES9219 filter each one selects is
+  not yet known.
 - **A custom boot logo.** The player keeps its own start-up picture.
 - **HiBy OS, and a menu to choose it at start-up.** Sonix is the only system on
   the player.
@@ -249,9 +253,12 @@ version they are built on (2.0.8) plus a fourth number.
 - **2.0.8.9**: updates now come from `Jaegerwood/sonix-ap80`, this repository's
   new name. Older versions still find them through GitHub's redirect from the
   old name; update once to stop depending on it.
-- **2.0.8.10**: *Music > NOS* and *Music > DAC DRE* are gone on this player: its
-  ES9219 DAC has neither, and the switches did nothing. The *Filters* page no
-  longer says the filters are the CS43198's.
+- **2.0.8.10**: *Music > NOS* and *Music > DAC DRE* are gone on this player:
+  they came from players with a Cirrus Logic CS43198 DAC, and the AP80 Pro Max's
+  ESS ES9219 has neither, so the switches did nothing. *Music > Filters* stays
+  (the four choices do switch the ES9219's filter) but no longer says the
+  filters are the CS43198's. *DSD gain compensation* works on the ES9219 and
+  stays.
 
 The original port's own versions, and what each one brought, are listed in
 [INCLUDED.md](INCLUDED.md#changes-in-each-version-of-the-original-port).
