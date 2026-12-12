@@ -25,7 +25,7 @@ adds is the installation: this page.
 - A **Hidizs AP80 Pro Max**, charged, still running HiBy OS for the first install.
 - A **microSD card** formatted FAT32 or exFAT (the one with your music is fine:
   nothing on it is deleted), a card reader and a computer.
-- From the latest [release](https://github.com/robrogers/sonix-ap80/releases):
+- From the latest [release](https://github.com/jeagerbear/sonix-ap80/releases):
   `ap80max.upt` and `sonix-ap80-extras.zip`.
 - **Wi-Fi** for Qobuz and Tidal set-up and for updates (optional; both can be
   done from the card instead).
@@ -167,7 +167,7 @@ the extras included: put the `sonix-extras` folder on a card again afterwards. A
 ## Updates
 
 *Settings > System > Update firmware > Via internet* asks this repository's
-[releases](https://github.com/robrogers/sonix-ap80/releases) for a newer
+[releases](https://github.com/jeagerbear/sonix-ap80/releases) for a newer
 `ap80max.upt`, downloads it to the card, checks it and flashes it, so keep a card
 in the player for this. *From SD card* flashes an `ap80max.upt` you put on the
 card yourself. Updates keep your settings, sign-ins, the extras and your
@@ -270,7 +270,7 @@ resources in their place, and packs the update file again. The kernel, the
 drivers and the recovery system are HiBy's, untouched.
 
 This repository holds **source code and scripts only**, no firmware. The ready-made
-files are on the [Releases](https://github.com/robrogers/sonix-ap80/releases) page; they are built by GitHub from this
+files are on the [Releases](https://github.com/jeagerbear/sonix-ap80/releases) page; they are built by GitHub from this
 repository, which downloads the stock firmware while it builds.
 
 ## Build it yourself
@@ -284,7 +284,7 @@ By hand, on a Linux PC (or WSL on Windows); the first build takes a while, most
 of it the compiler building itself:
 
 ```
-git clone https://github.com/robrogers/sonix-ap80.git
+git clone https://github.com/jeagerbear/sonix-ap80.git
 cd sonix-ap80/sonix-player
 make -j8 target INTERNAL=1
 cd ..
