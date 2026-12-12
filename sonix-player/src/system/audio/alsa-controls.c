@@ -337,6 +337,49 @@ void alsa_wait_output_reinit(void) {
 	pthread_mutex_unlock(&reinit_lock);
 }
 
+bool alsa_control_exists(const char *name) {
+#ifdef HOST_BUILD
+	(void)name;
+	return true;
+#else
+	// A handful of names at most; a small table keeps the answer for each.
+	static struct {
+		const char *name;
+		bool exists;
+	} known[8];
+	static int known_count;
+	for (int i = 0; i < known_count; i++) {
+		if (strcmp(known[i].name, name) == 0) {
+			return known[i].exists;
+		}
+	}
+
+	bool exists = false;
+	snd_ctl_t *ctl;
+	if (snd_ctl_open(&ctl, "hw:0", 0) >= 0) {
+		snd_ctl_elem_id_t *id;
+		snd_ctl_elem_info_t *info;
+		snd_ctl_elem_id_alloca(&id);
+		snd_ctl_elem_info_alloca(&info);
+		snd_ctl_elem_id_set_interface(id, SND_CTL_ELEM_IFACE_MIXER);
+		snd_ctl_elem_id_set_name(id, name);
+		snd_ctl_elem_info_set_id(info, id);
+		exists = snd_ctl_elem_info(ctl, info) >= 0;
+		snd_ctl_close(ctl);
+	} else {
+		// No answer from the card is not "missing": keep the option.
+		return true;
+	}
+	fprintf(stderr, "alsa: control '%s' %s\n", name, exists ? "present" : "missing");
+	if (known_count < (int)(sizeof(known) / sizeof(known[0]))) {
+		known[known_count].name = name;
+		known[known_count].exists = exists;
+		known_count++;
+	}
+	return exists;
+#endif
+}
+
 int alsa_set_control(const char *name, long value) {
 	snd_ctl_t *ctl;
 	snd_ctl_elem_id_t *id;
@@ -444,7 +487,7 @@ void set_dac_dre(int enabled) {
 		return;
 	}
 	current_dre = enabled;
-	if (alsa_board_is_cs43131()) {
+	if (alsa_board_is_cs43131() || !alsa_control_exists("DRE_EN")) {
 		return;
 	}
 	alsa_set_control("DRE_EN", enabled);
@@ -468,6 +511,9 @@ void set_dac_nos(int enabled) {
 		return;
 	}
 	current_nos = enabled;
+	if (!alsa_control_exists("NOS_EN")) {
+		return;
+	}
 	alsa_set_control("NOS_EN", enabled);
 	printf("set dac NOS to %d\n", enabled);
 }

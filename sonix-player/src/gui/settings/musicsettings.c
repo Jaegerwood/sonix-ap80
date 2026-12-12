@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "lvgl/lvgl.h"
 
@@ -26,6 +27,7 @@
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/audio/alsa-controls.h"
+#include "src/system/device/sysinfo.h"
 #include "src/gui/shell/topbar.h"
 #include "src/system/playback/playlist.h"
 #include "src/system/playback/sleeptimer.h"
@@ -94,7 +96,14 @@ static void build_filter_page(gui_config_t *cfg) {
 	lv_obj_set_width(note, lv_pct(100));
 	lv_obj_add_style(note, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(note, &font_ui_22, 0);
-	lv_label_set_text(note, tr(alsa_board_is_cs43131() ? "musicsettings_filter_note_cs43131" : "musicsettings_filter_note"));
+	// The notes name a Cirrus Logic chip (CS43198, or the R1's CS43131) and its
+	// factory filter. On an ESS DAC, such as the AP80 Pro Max's ES9219, neither
+	// is true, and no note is better than a wrong one.
+	if (strstr(sysinfo_dac_info(), "ES9")) {
+		lv_obj_delete(note);
+	} else {
+		lv_label_set_text(note, tr(alsa_board_is_cs43131() ? "musicsettings_filter_note_cs43131" : "musicsettings_filter_note"));
+	}
 
 	refresh_filter_checks();
 	switcher_attach_back_gesture(dacfilter_screen);
@@ -2411,14 +2420,16 @@ void musicsettings_init(gui_config_t *cfg) {
 	settingsrow_add(container, "musicsettings_filters", NULL, switch_screen_cb, dacfilter_screen);
 
 	// Non-oversampling off and dynamic-range enhancement on by default, like the
-	// stock player. The R1's CS43131 has no DRE: no row there, and
-	// alsa-controls.c keeps it off.
-	settingsrow_toggle(container, "musicsettings_nos", &nos_switch, nos_toggle_cb);
-	if (config_get_int("audio", "dac_nos", 0)) {
-		lv_obj_add_state(nos_switch, LV_STATE_CHECKED);
+	// stock player. The R1's CS43131 has no DRE, and the AP80 Pro Max's ES9219
+	// has neither: a row is shown only when the DAC has the control behind it.
+	if (alsa_control_exists("NOS_EN")) {
+		settingsrow_toggle(container, "musicsettings_nos", &nos_switch, nos_toggle_cb);
+		if (config_get_int("audio", "dac_nos", 0)) {
+			lv_obj_add_state(nos_switch, LV_STATE_CHECKED);
+		}
 	}
 
-	if (!alsa_board_is_cs43131()) {
+	if (!alsa_board_is_cs43131() && alsa_control_exists("DRE_EN")) {
 		settingsrow_toggle(container, "musicsettings_dac_dre", &dre_switch, dre_toggle_cb);
 		if (config_get_int("audio", "dac_dre", 1)) {
 			lv_obj_add_state(dre_switch, LV_STATE_CHECKED);

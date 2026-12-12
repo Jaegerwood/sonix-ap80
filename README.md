@@ -249,6 +249,9 @@ version they are built on (2.0.8) plus a fourth number.
 - **2.0.8.9**: updates now come from `Jaegerwood/sonix-ap80`, this repository's
   new name. Older versions still find them through GitHub's redirect from the
   old name; update once to stop depending on it.
+- **2.0.8.10**: *Music > NOS* and *Music > DAC DRE* are gone on this player: its
+  ES9219 DAC has neither, and the switches did nothing. The *Filters* page no
+  longer says the filters are the CS43198's.
 
 The original port's own versions, and what each one brought, are listed in
 [INCLUDED.md](INCLUDED.md#changes-in-each-version-of-the-original-port).

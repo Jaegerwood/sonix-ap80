@@ -6,6 +6,12 @@
 #include <stdint.h>
 
 int alsa_set_control(const char *name, long value);
+
+// True when the sound card has a mixer control of that name. The DAC options
+// depend on it: the R3 Pro II's CS43198 has NOS_EN and DRE_EN, the AP80 Pro
+// Max's ES9219 has neither, and a switch for a missing control does nothing.
+// Asked once per name and remembered. Always true on the host build.
+bool alsa_control_exists(const char *name);
 // Every mixer control the card has, one per line, with the range and the
 // current value for the integer ones. For the diagnostic page: the maximum of
 // "Output Port Switch" says which routes exist at all.
