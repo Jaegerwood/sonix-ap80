@@ -270,6 +270,12 @@ version they are built on (2.0.8) plus a fourth number.
   when you open it ([what each online feature sends](INCLUDED.md#online-services-and-your-privacy)).
   Your filter choice starts again at *Fast roll-off, linear phase*: 2.1 keeps
   the ES9219's filter under a setting of its own.
+- **2.1.1.1**: the original port's 2.1.1 fixes. A wired headset remote no
+  longer moves the music back by itself (holding a button seeks until you let
+  go), MP3 audiobooks with several chapters get the right chapter times, and
+  USB-C headphones keep the sound when Bluetooth headphones disconnect. 2.1.1
+  also took two fixes from this build: USB sharing for a card put in after
+  start-up, and the datasheet filter names.
 
 The original port's own versions, and what each one brought, are listed in
 [INCLUDED.md](INCLUDED.md#changes-in-each-version-of-the-original-port).

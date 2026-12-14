@@ -374,6 +374,24 @@ The statistics come from the Rage-os fork, and the power key, back arrow and
 star rating ideas from Compas player (see [Credits](#credits)). Your sign-ins, keys and
 settings are kept by the update.
 
+New in 2.1.1:
+
+- **Fix: music no longer jumps back on its own with a wired headset remote.**
+  Holding a remote button now seeks until you let go, and a hold that never
+  ends (for example when the plug is pulled mid-press) is dropped instead of
+  moving the music back by 20 seconds.
+- **Fix: MP3 audiobooks with several chapters** get the right chapter start
+  times (from upstream Sonix).
+- **Fix: USB-C headphones keep the sound** when Bluetooth headphones disconnect,
+  instead of the sound moving to the empty 3.5 mm jack (from upstream Sonix).
+- **USB card sharing** is offered to a computer also when the card was put in
+  after the player was switched on.
+- **DAC filter names** now match the ES9219 datasheet: *Linear phase, fast
+  roll-off* (factory) and *Hybrid, fast roll-off*. Your saved choice stays.
+
+The USB card sharing and filter name fixes come from the Jaegerwood fork of
+this port (see [Credits](#credits)). Your sign-ins, keys and settings are kept by the update.
+
 ## Online services and your privacy
 
 Sonix works offline. Some features use the internet when you use them, and only
@@ -435,6 +453,8 @@ This fork stands on other people's work. Thank you.
 | Album and track data for Find tags online | [MusicBrainz](https://musicbrainz.org) | the MusicBrainz community | CC0 data |
 | Downloaded lyrics | [LRCLIB](https://lrclib.net) (already used by Sonix) | the LRCLIB community | data from the service |
 | Screen wakes when the power key goes down, Now Playing without the back arrow, star ratings with a by-rating order, screenshot keys only with the screen on (ideas; written anew here for Sonix) | [Compas player](https://github.com/Starnished66/compas-player) | Starnished66 and the Compas contributors | GPL v3 |
+| MP3 chapter count fix | Sonix Player pull request 114 | Ed Johnson-Williams | GPL v3 |
+| USB-C headphones keep the sound after Bluetooth disconnects | Sonix Player pull request 201 | prasenjit-mitra | GPL v3 |
 | Fonts | Inter, Lexend, Nunito, Noto Sans, Source Sans 3, Atkinson Hyperlegible, Comfortaa, JetBrains Mono, Merriweather, Oswald, Quicksand, Space Grotesk, Doto; Open Sans (Mosaic font) | their designers | SIL OFL 1.1; Open Sans: Apache 2.0 (licence file next to each font) |
 
 The Rockbox effects were rewritten from fixed point to floating point to fit Sonix's
