@@ -3,7 +3,6 @@
 
 #include <stdint.h>
 #include <stdio.h>
-#include <string.h>
 
 #include "lvgl/lvgl.h"
 
@@ -28,7 +27,6 @@
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/audio/alsa-controls.h"
-#include "src/system/device/sysinfo.h"
 #include "src/gui/shell/topbar.h"
 #include "src/system/playback/playlist.h"
 #include "src/system/playback/sleeptimer.h"
@@ -52,8 +50,8 @@ lv_obj_t *musicsettings_screen;
 // Filters: the CS43198's four digital filters, the same set the stock player
 // exposes (ALSA "Digital Filter" 0..3, decompile FUN_004803e0). The ES9219
 // (AP80 Pro Max) has two, linear phase and hybrid fast roll-off (datasheet
-// names; Fos4ity's 2.1 says fast and slow), kept under a key of their
-// own: an index saved for the four-filter list means another filter there.
+// names; the config and language keys keep their older names), kept under a
+// key of their own: an index saved for the four-filter list means another filter there.
 // ---------------------------------------------------------------------------
 
 static lv_obj_t *dacfilter_screen;
@@ -67,8 +65,8 @@ static const char *const FILTER_NAMES[4] = {
 };
 
 static const char *const FILTER_NAMES_ES9219[2] = {
-	"musicsettings_filter_es_linear_fast",
-	"musicsettings_filter_es_hybrid_fast",
+	"musicsettings_filter_fast_roll_off",
+	"musicsettings_filter_slow_roll_off",
 };
 
 static const char *filter_config_key(void) { return alsa_board_is_es9219() ? "dac_filter_es9219" : "dac_filter"; }

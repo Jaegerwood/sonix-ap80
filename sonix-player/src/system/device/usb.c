@@ -1192,9 +1192,9 @@ static void *usb_thread(void *arg) {
 	return NULL;
 }
 
-// Called at startup and again whenever a card is mounted (storage's attach):
+// Called at start-up and again whenever a card is mounted (storage's attach):
 // a player started without a card would otherwise never offer USB storage
-// until the next restart. Once the watcher runs, later calls do nothing.
+// until the next restart. Once a card has been seen, later calls do nothing.
 static pthread_mutex_t start_lock = PTHREAD_MUTEX_INITIALIZER;
 static bool start_settled;
 

@@ -488,14 +488,10 @@ int alsa_output_key(void) { return detect_output() * 2 + (want_balance_lineout()
 // player does:
 //   0 fast roll-off, low latency      1 fast roll-off, phase compensated
 //   2 slow roll-off, low latency      3 slow roll-off, phase compensated
-//
-// ES9219 (AP80 Pro Max): two. Its datasheet defines only two values of
+// On the ES9219 there are two. Its datasheet defines only two values of
 // FILTER_SHAPE (register 7, bits 7:5): 000 linear phase fast roll-off and 110
-// hybrid fast roll-off; the rest are reserved. Hidizs's driver accepts 0..6
-// but passes 6 through and turns everything else into 0, and HiBy's own player
-// writes only 0 or 6. So menu index 0 writes 0, index 1 writes 6. (Fos4ity's
-// 2.1 does the same and calls the second "slow roll-off"; the datasheet
-// name is used here.)
+// hybrid fast roll-off; the rest are reserved. The driver passes 6 through and
+// turns anything else into 0, so index 0 writes 0 and index 1 writes 6.
 static int current_filter = -1;
 
 void set_dac_filter(int filter) {
