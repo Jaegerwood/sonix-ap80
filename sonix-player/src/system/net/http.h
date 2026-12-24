@@ -233,7 +233,10 @@ static inline bool http_op_published(http_op_t *op, int *fd_out) {
 // Returns false on any failure, leaving *out untouched. `limit` caps how much
 // body is kept; a longer response is truncated rather than allowed to eat the
 // heap.
-#define HTTP_MAX_REDIRECTS 5
+//
+// Twelve hops: a podcast's address often passes through several audience
+// counters before it reaches the audio.
+#define HTTP_MAX_REDIRECTS 12
 bool http_get(const char *url, char **out, size_t *out_len, size_t limit, int timeout_secs);
 
 // The same, for callers talking to an API rather than a radio station.

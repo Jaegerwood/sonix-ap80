@@ -67,8 +67,8 @@ typedef struct {
 	int duration_secs;				 // 0 when unknown
 } podcast_episode_t;
 
-// Whether a key pair is present. Without one the section disables itself and
-// says so.
+// Whether podcasts can be looked up at all. Always true: without Podcast Index
+// keys the search and the chart come from Apple's public directory.
 bool podcast_configured(void);
 
 // Why the last call failed, already translated for display.
