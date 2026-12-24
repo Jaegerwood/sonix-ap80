@@ -2672,6 +2672,24 @@ int library_rating(const char *path) {
 	return stars < 0 ? 0 : stars > LIBRARY_RATING_MAX ? LIBRARY_RATING_MAX : stars;
 }
 
+long long library_play_count(const char *path) {
+	if (!path || !path[0]) {
+		return 0;
+	}
+	long long plays = 0;
+	pthread_mutex_lock(&db_lock);
+	sqlite3_stmt *stmt = NULL;
+	if (db && sqlite3_prepare_v2(db, "SELECT plays FROM PLAY_COUNTS WHERE path = ?1", -1, &stmt, NULL) == SQLITE_OK) {
+		sqlite3_bind_text(stmt, 1, path, -1, SQLITE_TRANSIENT);
+		if (sqlite3_step(stmt) == SQLITE_ROW) {
+			plays = sqlite3_column_int64(stmt, 0);
+		}
+		sqlite3_finalize(stmt);
+	}
+	pthread_mutex_unlock(&db_lock);
+	return plays;
+}
+
 void library_rating_set(const char *path, int stars) {
 	if (!path || !path[0]) {
 		return;

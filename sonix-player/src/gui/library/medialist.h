@@ -165,6 +165,12 @@ bool medialist_step_back_to_player(void);
 // Opens one artist the way their disc button was last left: the records, or
 // the tracks strung out. What the search opens an artist with.
 void medialist_open_artist(const char *name);
+// For a name read off the player, which may be a track's artist or an album's:
+// finds which of the two the library knows it as. False when it has nothing of
+// theirs.
+bool medialist_find_artist(const char *name, library_filter_t *filter);
+// Opens that artist, and returns the screen they are shown on.
+lv_obj_t *medialist_open_artist_as(const char *name, library_filter_t filter);
 
 // An album's tags were corrected: the album page showing it under `old_value`,
 // when it is on screen, is read again under `new_value` (which may be the same).

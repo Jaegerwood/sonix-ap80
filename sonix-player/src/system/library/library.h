@@ -458,6 +458,8 @@ bool library_fav_toggle(const char *path, const char *name, const char *artist);
 // them. 0 means not rated.
 #define LIBRARY_RATING_MAX 5
 int library_rating(const char *path);
+// How many times a track has been played through (playcount.h); 0 when never.
+long long library_play_count(const char *path);
 // 0 takes the rating away.
 void library_rating_set(const char *path, int stars);
 // How many tracks in the index have at least `stars` stars.

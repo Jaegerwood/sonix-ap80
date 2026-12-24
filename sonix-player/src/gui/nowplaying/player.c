@@ -5553,6 +5553,41 @@ static void arrow_long_pressed_cb(lv_event_t *e) {
 	}
 }
 
+// A tap on the artist's name: their page of the library, with the way back
+// leading to the player, as "Show album" does.
+static void artist_clicked_cb(lv_event_t *e) {
+	// Not also a tap on the sleeve, where some arrangements put the name.
+	lv_event_stop_bubbling(e);
+	if (!sheet_open || player_sheet_drag_active() || lyrics_swiped || lyrics_now) {
+		return;
+	}
+	device_state_t state;
+	device_state_get(&state);
+	if (state.live || !state.current_file[0]) {
+		return;
+	}
+	if (!library_is_open()) {
+		gui_notify_no_card();
+		return;
+	}
+	char name[sizeof(state.metadata.artist)];
+	snprintf(name, sizeof(name), "%s", metadata_shown_artist(&state.metadata));
+	if (!name[0]) {
+		return;
+	}
+	library_filter_t filter;
+	if (!medialist_find_artist(name, &filter)) {
+		gui_notify_popup("player_artist_not_in_library");
+		return;
+	}
+	// Closed first: closing puts back the page the player was opened over.
+	player_sheet_close(false);
+	lv_obj_t *page = medialist_open_artist_as(name, filter);
+	if (!medialist_step_back_to_player()) {
+		switcher_set_player_return(page);
+	}
+}
+
 static void cover_double_tap_cb(lv_event_t *e) {
 	static uint32_t last_tap_ms;
 	static bool has_tap;
@@ -7016,6 +7051,13 @@ void player_init(gui_config_t *cfg) {
 	lv_obj_add_style(song_artist_label, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(song_artist_label, &font_ui_24, 0);
 	scrolltext_apply(song_artist_label);
+	// Tapped, it opens the artist. Its presses go on to what is under it, for
+	// the arrangements that lay it on the sleeve, which is what the player is
+	// dragged shut by.
+	lv_obj_set_clickable(song_artist_label, true);
+	lv_obj_set_event_bubble(song_artist_label, true);
+	lv_obj_set_ext_click_area(song_artist_label, 8);
+	lv_obj_add_event_cb(song_artist_label, artist_clicked_cb, LV_EVENT_CLICKED, NULL);
 
 	// Right side: the favourite star over the stream format.
 	lv_obj_t *song_side = lv_obj_create(song_info);
@@ -7380,6 +7422,7 @@ void player_init(gui_config_t *cfg) {
 	// on the title, so putting the player away by pushing it off the right of
 	// the screen worked everywhere except on the words naming the track.
 	lv_obj_set_clickable(alt_text_col, false);
+	lv_obj_set_event_bubble(alt_text_col, true); // the artist's name takes taps, and hands on the drags
 
 	for (int i = 0; i < 2; i++) {
 		lv_obj_t *pill = lv_obj_create(alt_text_col);
@@ -7396,6 +7439,7 @@ void player_init(gui_config_t *cfg) {
 		// the shadow under it only made the pill look pasted on.
 		lv_obj_set_scrollable(pill, false);
 		lv_obj_set_clickable(pill, false);
+		lv_obj_set_event_bubble(pill, true);
 		if (i == 0) {
 			alt_title_pill = pill;
 		} else {
@@ -7522,6 +7566,7 @@ void player_init(gui_config_t *cfg) {
 	lv_obj_set_pos(studio_box, 0, 0);
 	lv_obj_set_scrollable(studio_box, false);
 	lv_obj_set_clickable(studio_box, false);
+	lv_obj_set_event_bubble(studio_box, true);
 	lv_obj_set_hidden(studio_box, true);
 
 	studio_head = lv_obj_create(studio_box);
@@ -7529,6 +7574,7 @@ void player_init(gui_config_t *cfg) {
 	lv_obj_set_size(studio_head, cover_size - 2 * STUDIO_MARGIN, STUDIO_HEAD_H);
 	lv_obj_set_scrollable(studio_head, false);
 	lv_obj_set_clickable(studio_head, false);
+	lv_obj_set_event_bubble(studio_head, true);
 
 	// Centred in the head and not filling it: the ellipsis sits at the right
 	// edge and the chevron at the left, and the two names have to stop before
@@ -7544,6 +7590,7 @@ void player_init(gui_config_t *cfg) {
 	lv_obj_set_style_text_align(studio_text_col, LV_TEXT_ALIGN_CENTER, 0);
 	lv_obj_set_scrollable(studio_text_col, false);
 	lv_obj_set_clickable(studio_text_col, false);
+	lv_obj_set_event_bubble(studio_text_col, true);
 
 	// The sleeve at whatever size studio_place() settles on. The picture is
 	// decoded at the width of the screen for the standard arrangement, so it is

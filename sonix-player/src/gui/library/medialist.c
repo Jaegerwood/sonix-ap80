@@ -1635,6 +1635,20 @@ static void row_update_detail(panel_t *p, row_t *row, int index, const char *nam
 		medialist_album_line(name, artist, line, sizeof(line));
 		artist = line[0] ? line : NULL;
 	}
+	// Most played says how many times, before the artist when that is shown.
+	if (p->kind == LIBRARY_LIST_MOST_PLAYED && path) {
+		long long plays = library_play_count(path);
+		if (plays > 0) {
+			char count[48];
+			snprintf(count, sizeof(count), tr(plays == 1 ? "stats_one_play" : "stats_plays_count"), plays);
+			if (artist && artist[0]) {
+				snprintf(line, sizeof(line), "%s \xC2\xB7 %s", count, artist);
+			} else {
+				snprintf(line, sizeof(line), "%s", count);
+			}
+			artist = line;
+		}
+	}
 	if (artist) {
 		if (p->grid_text) {
 			char caps[160];
@@ -3796,6 +3810,37 @@ void medialist_open_artist(const char *name) {
 		return;
 	}
 	medialist_open(name, artist_records ? LIBRARY_LIST_ALBUMS : LIBRARY_LIST_TRACKS, LIBRARY_FILTER_ARTIST, name);
+}
+
+// Whether the library has a track filed under `name` by this filter.
+static bool artist_has_tracks(const char *name, library_filter_t filter) {
+	library_index_t *ix = library_index_open(LIBRARY_LIST_TRACKS, filter, name, LIBRARY_ORDER_DEFAULT, false);
+	if (!ix) {
+		return false;
+	}
+	bool any = library_index_count(ix) > 0;
+	library_index_close(ix);
+	return any;
+}
+
+bool medialist_find_artist(const char *name, library_filter_t *filter) {
+	if (!name || !name[0]) {
+		return false;
+	}
+	static const library_filter_t ways[] = {LIBRARY_FILTER_ARTIST, LIBRARY_FILTER_ALBUM_ARTIST};
+	for (size_t i = 0; i < sizeof(ways) / sizeof(ways[0]); i++) {
+		if (artist_has_tracks(name, ways[i])) {
+			*filter = ways[i];
+			return true;
+		}
+	}
+	return false;
+}
+
+lv_obj_t *medialist_open_artist_as(const char *name, library_filter_t filter) {
+	bool records = artist_records;
+	medialist_open(name, records ? LIBRARY_LIST_ALBUMS : LIBRARY_LIST_TRACKS, filter, name);
+	return records ? medialist_albums_screen : medialist_tracks_screen;
 }
 
 // Copies the path of the one row a window was asked for.
