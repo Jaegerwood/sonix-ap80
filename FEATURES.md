@@ -38,7 +38,7 @@ This is everything Sonix Player can do today. The list comes from the original S
 - **Main page** - All tracks, Albums, Artists, Album artists, Genres, Years, Favourites, Most played, Playlists and Browse. You can rearrange the tiles and hide the ones you don't use.
 - **Browse** - go through the folders of the card as they are. The browser remembers the folder and scroll position it was left at, and the scroll of the folders above it, so going back up after a restart lands where you left that folder; with nothing remembered it opens the restored track's folder when **Remember track** is on, then `Music`, then the card root.
 - **Search** across tracks, albums and artists.
-- **Sorting** - by name (A-Z or Z-A), by date added (newest or oldest first) or by year.
+- **Sorting** - by name (A-Z or Z-A), by date added (newest or oldest first) or by year. An artist's or a genre's albums sort by name or year.
 - **A-Z bar** on the side when you scroll a long list.
 - **Sorting works with every alphabet**, ignores upper and lower case and accents, and skips words like "The" at the start (you can turn that off).
 - **Albums with the same name stay apart** when they belong to different artists or folders.
@@ -53,6 +53,7 @@ This is everything Sonix Player can do today. The list comes from the original S
 - **Alternative album view** - the album opens with its big cover on top, with title, artist, genre and year, and the tracks underneath.
 - **Album grid** - Albums, Artists, Album artists and Playlists, and the albums of an artist, a genre or a year, as a grid of covers, two, three or four to a line. An artist shows the cover of one of their albums, a playlist the cover of its first track.
 - **Tapping an artist, a genre or a year** can open its albums instead of its tracks.
+- **Album year** under the title wherever albums are listed: Albums, an artist's, a genre's or a year's albums, search and the album carousel.
 - **Show artist** under the title in the lists you choose.
 - **Audio quality** under the title, off by default: any of the quality icon, the format in the colour the LED lights for its sample rate, and details: bit depth and sample rate for a lossless file (24/96), the bitrate for a lossy one (320 kbps). Music > Library > Audio quality.
 - **Go to current track** - the lists open on what is playing.
