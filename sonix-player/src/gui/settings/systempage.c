@@ -408,6 +408,12 @@ void systempage_init(gui_config_t *cfg) {
 		}
 	} else {
 		settingsrow_action(container, "system_update_firmware", firmware_clicked_cb, NULL);
+#ifdef SONIX_INTERNAL
+		settingsrow_toggle(container, "system_update_auto", &auto_switch, auto_check_cb);
+		if (config_get_bool("update", "auto_check", true)) {
+			lv_obj_add_state(auto_switch, LV_STATE_CHECKED);
+		}
+#endif
 	}
 	settingsrow_action(container, "system_factory_reset", factory_clicked_cb, NULL);
 

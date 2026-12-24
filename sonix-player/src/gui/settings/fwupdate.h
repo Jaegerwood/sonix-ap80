@@ -18,6 +18,10 @@ void fwupdate_show(void);
 // its GitHub releases instead: no firmware, no "From SD". This starts the
 // quiet check made once per start, after Wi-Fi connects; the card only
 // appears when a newer release is there. [update] auto_check=false stops it.
+//
+// Installed in place of HiBy OS (SONIX_INTERNAL) it looks for a newer firmware
+// instead, once a day while the screen is on. "Later" is remembered, so each
+// release is announced once.
 void fwupdate_autocheck_init(void);
 
 #endif /* FWUPDATE_H */

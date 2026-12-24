@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <time.h>
 
 #include "lvgl/lvgl.h"
 
@@ -704,6 +705,36 @@ static void download_finished(ota_result_t r) {
 
 static void show_card(void);
 
+#ifdef SONIX_INTERNAL
+// When the quiet check last ran (time(NULL)), 0 to run at the next chance.
+static time_t autocheck_last;
+
+// "Later" on the card the quiet check opened: this release is not announced
+// again. Settings > System > Update firmware still offers it.
+static void auto_later_clicked(void) {
+	config_set("update", "later_tag", ota_release()->tag);
+	config_save();
+	close_card();
+}
+
+static void auto_check_finished(ota_result_t r) {
+	if (r != OTA_OK) {
+		return; // nothing newer, or no answer: the next check is a day away
+	}
+	const char *later = config_get("update", "later_tag", "");
+	if (later && strcmp(later, ota_release()->tag) == 0) {
+		return;
+	}
+	if (!power_screen_is_on()) {
+		autocheck_last = 0; // nobody is looking: ask again when the screen is on
+		return;
+	}
+	show_card();
+	show_release();
+	set_button(1, "system_update_later", false, auto_later_clicked);
+}
+#endif
+
 static void poll_cb(lv_timer_t *timer) {
 	(void)timer;
 	if (phase == PHASE_INSTALL) {
@@ -736,10 +767,14 @@ static void poll_cb(lv_timer_t *timer) {
 	if (finished == PHASE_AUTO) {
 		// The quiet check at start: only a newer release is worth a word.
 		printf("update: automatic check finished (%d)\n", (int)r);
+#ifdef SONIX_INTERNAL
+		auto_check_finished(r);
+#else
 		if (r == OTA_OK) {
 			show_card();
 			show_release();
 		}
+#endif
 	} else if (finished == PHASE_CHECK) {
 		check_finished(r);
 	} else if (finished == PHASE_DOWNLOAD) {
@@ -831,6 +866,9 @@ void fwupdate_show(void) {
 #define AUTOCHECK_PERIOD_MS 15000
 // Not in the first moments: the library scan and the Wi-Fi bring-up come first.
 #define AUTOCHECK_FIRST_MS 30000
+// Installed in place of HiBy OS the player mostly sleeps and seldom restarts,
+// so there the check repeats, once a day, while the screen is on.
+#define AUTOCHECK_REPEAT_SECS (24 * 60 * 60)
 
 static lv_timer_t *autocheck_timer;
 
@@ -839,6 +877,14 @@ static void autocheck_cb(lv_timer_t *timer) {
 	if (phase != PHASE_NONE || ota_busy()) {
 		return; // the user is updating already, or a check is running
 	}
+#ifdef SONIX_INTERNAL
+	time_t now = time(NULL);
+	// A clock set back since the last check counts as a day gone by.
+	bool recent = autocheck_last && now >= autocheck_last && now - autocheck_last < AUTOCHECK_REPEAT_SECS;
+	if (recent || !power_screen_is_on() || !config_get_bool("update", "auto_check", true)) {
+		return;
+	}
+#endif
 #ifndef HOST_BUILD
 	wifi_status_t wifi;
 	wifi_get_status(&wifi);
@@ -851,15 +897,26 @@ static void autocheck_cb(lv_timer_t *timer) {
 	}
 	phase = PHASE_AUTO;
 	start_polling();
+#ifdef SONIX_INTERNAL
+	autocheck_last = now;
+#else
 	// Once per start.
 	lv_timer_delete(timer);
 	autocheck_timer = NULL;
+#endif
 }
 
 void fwupdate_autocheck_init(void) {
+#ifdef SONIX_INTERNAL
+	// The switch is read at every check, so turning it on needs no restart.
+	if (autocheck_timer || !sysinfo_ota_repo()[0]) {
+		return;
+	}
+#else
 	if (!package_mode() || !config_get_bool("update", "auto_check", true) || autocheck_timer) {
 		return;
 	}
+#endif
 	const char *first = getenv("SONIX_UPDATE_FIRST_MS");
 	autocheck_timer = lv_timer_create(autocheck_cb, first ? (uint32_t)atoi(first) : AUTOCHECK_FIRST_MS, NULL);
 }
