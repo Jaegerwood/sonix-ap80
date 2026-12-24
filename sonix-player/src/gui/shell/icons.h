@@ -282,5 +282,7 @@ extern lv_image_dsc_t icon_qobuz_badge;
 extern lv_image_dsc_t icon_tidal_badge;
 extern lv_image_dsc_t icon_ytmusic_badge;
 extern lv_image_dsc_t icon_podcast_badge;
+extern lv_image_dsc_t icon_menu_noise;		// icons_tools.c
+extern lv_image_dsc_t icon_menu_stopwatch; // icons_tools.c
 
 #endif // ICONS_H

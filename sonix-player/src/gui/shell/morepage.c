@@ -4,6 +4,7 @@
 
 #include "src/gui/audio/dacpage.h"
 #include "src/gui/audio/metronomepage.h"
+#include "src/gui/audio/noisepage.h"
 #include "src/gui/ebook/ebookpage.h"
 #include "src/gui/flappybird/flappybird.h"
 #include "src/gui/library/filespage.h"
@@ -11,8 +12,11 @@
 #include "src/gui/shell/gridpage.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/stopwatch.h"
 
 lv_obj_t *morepage_screen;
+
+static void loaded_cb(lv_event_t *e) { gridpage_hint_scroll(lv_event_get_user_data(e)); }
 
 void morepage_init(gui_config_t *cfg) {
 	const grid_entry_t entries[] = {
@@ -33,6 +37,8 @@ void morepage_init(gui_config_t *cfg) {
 		// An action: the artwork is read from the resource tree on the way in.
 		{"flappy_bird", &icon_menu_flappy_bird, NULL, flappybird_open},
 		{"metronome", &icon_menu_metronome, &metronomepage_screen, NULL},
+		{"noise_generator", &icon_menu_noise, &noisepage_screen, NULL},
+		{"stopwatch", &icon_menu_stopwatch, &stopwatch_screen, NULL},
 	};
 
 	// Two columns by three rows, like the Music and Wireless pages, so a tile
@@ -41,6 +47,10 @@ void morepage_init(gui_config_t *cfg) {
 	// top left -- instead of floating in the middle of a page of its own.
 	lv_obj_t *grid =
 		gridpage_build(morepage_screen, cfg, entries, (int)(sizeof(entries) / sizeof(entries[0])), 2, 3, true);
+	// More tiles than the grid shows at once: the page scrolls to the rest, as
+	// Streaming does.
+	gridpage_set_scrolling(grid);
+	lv_obj_add_event_cb(morepage_screen, loaded_cb, LV_EVENT_SCREEN_LOADED, grid);
 	gridpage_set_arrangeable(grid, "more", NULL);
 
 	settingsrow_title(morepage_screen, cfg, "more");

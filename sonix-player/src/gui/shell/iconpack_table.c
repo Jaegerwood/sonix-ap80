@@ -268,6 +268,8 @@ iconpack_entry_t iconpack_table[] = {
 	{&icon_menu_books, "ebook", false},
 	{&icon_menu_file_explorer, "file-explorer", false},
 	{&icon_menu_metronome, "metronome", false},
+	{&icon_menu_noise, "noise", false},
+	{&icon_menu_stopwatch, "stopwatch", false},
 	{&icon_qobuz_badge, "qobuz-badge", false},
 	{&icon_tidal_badge, "tidal-badge", false},
 	{&icon_ytmusic_badge, "ytmusic-badge", false},

@@ -51,6 +51,7 @@
 #include "src/system/audio/usbdac.h"
 #include "src/system/gearboy/gearboy.h"
 #include "src/system/audio/metronome.h"
+#include "src/system/audio/noise_playback.h"
 #include "src/system/device/led.h"
 #include "src/system/device/sysinfo.h"
 #include "src/system/device/axpcharge.h"
@@ -2079,9 +2080,10 @@ static void power_timer_cb(lv_timer_t *timer) {
 	// about it. Streaming rather than merely active, because the mode left on
 	// with the phone paused is exactly the idle state the timer exists for.
 	// The metronome counts as music: a player clicking in a pocket with the
-	// screen dark must not go to sleep under it.
+	// screen dark must not go to sleep under it. So does the noise generator,
+	// which is meant for exactly that.
 	bool playing = (audio_get_status() == AUDIO_STATUS_PLAYING) || radio_is_playing() || btreceiver_is_streaming() ||
-				   metronome_running();
+				   metronome_running() || noise_playback_status() == NOISE_ACTIVE;
 	if (playing) {
 		g_last_playing_ms = now;
 	}

@@ -70,9 +70,12 @@
 #include "src/gui/bluetooth/btreceiverpage.h"
 #include "src/gui/audio/dacpage.h"
 #include "src/gui/audio/metronomepage.h"
+#include "src/gui/audio/noisepage.h"
+#include "src/gui/shell/stopwatch.h"
 #include "src/system/bluetooth/btreceiver.h"
 #include "src/system/audio/usbdac.h"
 #include "src/system/audio/metronome.h"
+#include "src/system/audio/noise_playback.h"
 #include "src/system/net/wifitransfer.h"
 #include "src/system/streaming/radio.h"
 #include "src/gui/streaming/radiopage.h"
@@ -513,7 +516,8 @@ static void modal_init(gui_config_t *cfg) {
 // move a position nobody is going to hear. The input thread asks this before it
 // starts one; receiver and DLNA ownership are its own checks.
 bool gui_seek_allowed(void) {
-	return !usbdac_is_active() && !wifitransfer_running() && !metronome_running();
+	return !usbdac_is_active() && !wifitransfer_running() && !metronome_running() &&
+		   noise_playback_status() != NOISE_ACTIVE;
 }
 
 static void key_async_cb(void *user_data) {
@@ -526,8 +530,8 @@ static void key_async_cb(void *user_data) {
 	if (usbdac_is_active() || wifitransfer_running()) {
 		return;
 	}
-	// The same while the metronome holds the output.
-	if (metronomepage_key(key)) {
+	// The same while the metronome or the noise generator holds the output.
+	if (metronomepage_key(key) || noisepage_key(key)) {
 		return;
 	}
 
@@ -682,6 +686,8 @@ void gui_init(gui_config_t *cfg) {
 	gearboyplay_screen = lv_obj_create(NULL);
 	flappybird_screen = lv_obj_create(NULL);
 	metronomepage_screen = lv_obj_create(NULL);
+	noisepage_screen = lv_obj_create(NULL);
+	stopwatch_screen = lv_obj_create(NULL);
 
 	// Persistent topbar that stays above every screen.
 	topbar_init(cfg); labels_settle();
@@ -729,6 +735,8 @@ void gui_init(gui_config_t *cfg) {
 	gearboypage_init(cfg); labels_settle();
 	flappybird_init(cfg); labels_settle();
 	metronomepage_init(cfg); labels_settle();
+	noisepage_init(cfg); labels_settle();
+	stopwatch_init(cfg); labels_settle();
 	// before morepage: the books tile opens the shelf, and the shelf opens the
 	// reader.
 	ebookreader_init(cfg); labels_settle();
@@ -818,6 +826,7 @@ void gui_init(gui_config_t *cfg) {
 		btsettings_screen, btaudio_screen,	 airpodspage_screen, airplay_screen,   streaming_screen,
 		radiopage_screen,  radiolist_screen, radiosearch_screen,
 		dlna_screen,	   sonixlink_screen,	 morepage_screen,	  gearboypage_screen, metronomepage_screen,
+		noisepage_screen, stopwatch_screen,
 	};
 	for (size_t i = 0; i < sizeof(back_swipe_screens) / sizeof(back_swipe_screens[0]); i++) {
 		switcher_attach_back_gesture(back_swipe_screens[i]);
