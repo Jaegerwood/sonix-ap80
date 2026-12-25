@@ -57,7 +57,7 @@ This is everything Sonix Player can do today. The list comes from the original S
 - **Show artist** under the title in the lists you choose.
 - **Audio quality** under the title, off by default: any of the quality icon, the format in the colour the LED lights for its sample rate, and details: bit depth and sample rate for a lossless file (24/96), the bitrate for a lossy one (320 kbps). Music > Library > Audio quality.
 - **Go to current track** - the lists open on what is playing.
-- **Favourites** and **Most played** - the player counts how many times you listen to every track.
+- **Favourites** and **Most played** - the player counts how many times you listen to every track, and Most played shows the number.
 - **Star ratings** *(this port)* - rate a track from 1 to 5 stars from its menu. *Top rated* in Playlists lists the tracks with 4 or 5 stars, *All tracks* can be sorted by rating, and *Music > Library > Show ratings* puts the stars in the lists.
 - **Listening statistics** *(this port)* - the *Statistics* tile on the Music page shows listening time and plays per week, month, year and all time, a chart by day, a calendar of the year, and top artists, albums, tracks and genres. It is all counted on the player.
 - **Selection** - long press a track, album or artist to select more, then add them all to the queue, to the favourites or to a playlist, or remove them from a playlist.
@@ -77,7 +77,7 @@ This is everything Sonix Player can do today. The list comes from the original S
 - **Fade** - the sequential version of the effect, from 1 to 10 seconds: the end of a track ramps down to silence and the start of the next ramps up. Crossfade takes precedence at a boundary it handles, so the two never ramp the same track end twice. With crossfade off, Fade works as before, with or without gapless.
 - **ReplayGain** - off, by track or by album, read from the tags.
 - **Remember track** - the queue and the position are still there after a restart. You can also open Now Playing straight away at startup.
-- **Sleep timer** - set a time and the playback pauses by itself when it runs out. There is one for music, one for audiobooks and one for podcasts.
+- **Sleep timer** - set a time and the playback pauses by itself when it runs out. There is one for music, one for audiobooks and one for podcasts, and the noise generator has its own.
 - **Auto sleep timer** - switch it on in Settings and pick a start and end time; music and audiobooks arm themselves every night in that window with a 30-minute stretch when no manual sleep duration is set (otherwise that configured duration is used), and a button press starts the countdown again. No manual sleep duration needs to be set, and a manual timer already counting is left alone.
 
 ## Now Playing
@@ -139,7 +139,7 @@ This is everything Sonix Player can do today. The list comes from the original S
 
 ## Podcasts
 
-- **Search** and **Trending** from the Podcast Index catalogue, or add a podcast by its feed address.
+- **Search** and **Trending** from Apple's podcast catalogue, or from Podcast Index if you have put a key for it on the card. You can also add a podcast by its feed address.
 - **Follow** up to 100 podcasts.
 - **Download** episodes to the card, one at a time or many together, and listen to them without Wi-Fi.
 - **Podcasts on the card** - your own podcasts are played too.
@@ -184,6 +184,8 @@ This is everything Sonix Player can do today. The list comes from the original S
 
 - **File manager** - browse the card, with an A-Z index and scrollbar in long lists, create folders, rename, move, copy and delete. Pictures and text files open right there.
 - **Metronome** - 30 to 250 BPM, up to 7 beats per bar, and tap tempo.
+- **Noise generator** - white, pink or brown noise that plays on with the screen off. Its own sleep timer fades it out and stops it: an hour unless you change it, and it can be switched off. From [pull request 222](https://github.com/Tartarus6/sonix-player/pull/222) of Sonix Player.
+- **Stopwatch** - keeps counting when you leave the page and while the screen is off. After [sonix-visualiser](https://github.com/josephmalam/sonix-visualiser).
 - **Game Boy** (Gearboy) - plays Game Boy and Game Boy Color games, with their real names, save states, five palettes, shaders and color correction.
   > ROMs (`.gb`, `.gbc` or zipped `.zip`) can sit in any folder on the card: the whole card is searched. The boot ROMs (optional), `dmg_boot.bin` and `cgb_boot.bin`, are found anywhere too.
 - **Flappy Bird**, with sounds.

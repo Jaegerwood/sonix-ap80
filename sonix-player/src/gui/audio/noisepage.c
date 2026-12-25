@@ -1,11 +1,14 @@
 #include "noisepage.h"
 
+#include <stdio.h>
+
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/shell/volume_overlay.h"
 #include "src/system/audio/noise_playback.h"
+#include "src/system/core/config.h"
 #include "src/system/core/lang.h"
 
 lv_obj_t *noisepage_screen;
@@ -22,6 +25,16 @@ static lv_obj_t *play_label;
 static lv_obj_t *notice;
 static lv_timer_t *timer;
 static noise_status_t displayed_status;
+static int displayed_minutes;
+
+// On from the start: noise is mostly for falling asleep to, and left alone it
+// would play the battery flat by the morning.
+#define SLEEP_MINUTES_DEFAULT 60
+static settingsrow_duration_t sleep_row;
+static bool sleep_on;
+static int sleep_minutes;
+
+static void apply_sleep_timer(void) { noise_playback_set_timer(sleep_on ? sleep_minutes : 0); }
 
 static void refresh(void) {
 	displayed_status = noise_playback_status();
@@ -35,7 +48,15 @@ static void refresh(void) {
 	if (displayed_status == NOISE_STOPPING) {
 		action = tr("noise_stopping");
 	}
-	lv_label_set_text(play_label, action);
+	displayed_minutes = noise_playback_minutes_left();
+	if (displayed_status == NOISE_ACTIVE && displayed_minutes > 0) {
+		// "min" is not translated, as on the wheels below.
+		char text[96];
+		snprintf(text, sizeof(text), "%s · %d min", action, displayed_minutes);
+		lv_label_set_text(play_label, text);
+	} else {
+		lv_label_set_text(play_label, action);
+	}
 
 	const char *message = "";
 	if (displayed_status == NOISE_OUTPUT_BUSY) {
@@ -44,11 +65,12 @@ static void refresh(void) {
 		message = tr("noise_output_error");
 	}
 	lv_label_set_text(notice, message);
+	lv_obj_set_hidden(notice, !message[0]);
 }
 
 static void poll(lv_timer_t *unused) {
 	(void)unused;
-	if (noise_playback_status() != displayed_status) {
+	if (noise_playback_status() != displayed_status || noise_playback_minutes_left() != displayed_minutes) {
 		refresh();
 	}
 }
@@ -75,8 +97,34 @@ static void toggle_playback(lv_event_t *e) {
 	refresh();
 }
 
+static void sleep_toggle_cb(lv_event_t *e) {
+	(void)e;
+	sleep_on = lv_obj_has_state(sleep_row.toggle, LV_STATE_CHECKED);
+	settingsrow_duration_expanded(&sleep_row, sleep_on);
+	if (sleep_on) {
+		// The wheels may have opened below the edge of the page.
+		lv_obj_scroll_to_view(sleep_row.card, LV_ANIM_ON);
+	}
+	config_set_int("noise", "sleep_timer", sleep_on ? 1 : 0);
+	config_save();
+	apply_sleep_timer();
+}
+
+static void sleep_wheel_cb(lv_event_t *e) {
+	(void)e;
+	int minutes = settingsrow_duration_minutes(&sleep_row);
+	if (minutes == sleep_minutes) {
+		return;
+	}
+	sleep_minutes = minutes;
+	config_set_int("noise", "sleep_minutes", minutes);
+	config_save();
+	apply_sleep_timer();
+}
+
 static void loaded(lv_event_t *e) {
 	(void)e;
+	settingsrow_duration_repaint(&sleep_row);
 	volume_overlay_allow_outside_player(true);
 	refresh();
 	lv_timer_resume(timer);
@@ -126,7 +174,7 @@ void noisepage_init(gui_config_t *cfg) {
 	lv_obj_remove_style_all(page);
 	lv_obj_set_pos(page, cfg->padding, top);
 	lv_obj_set_size(page, cfg->screen_width - 2 * cfg->padding, cfg->screen_height - top - cfg->padding);
-	lv_obj_set_scrollable(page, false);
+	lv_obj_set_scroll_dir(page, LV_DIR_VER);
 	lv_obj_set_style_pad_row(page, 14, 0);
 	lv_obj_set_flex_flow(page, LV_FLEX_FLOW_COLUMN);
 	lv_obj_set_flex_align(page, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
@@ -153,6 +201,16 @@ void noisepage_init(gui_config_t *cfg) {
 	lv_obj_set_style_text_font(notice, &font_ui_20, 0);
 	lv_obj_set_style_text_align(notice, LV_TEXT_ALIGN_CENTER, 0);
 	lv_label_set_long_mode(notice, LV_LABEL_LONG_WRAP);
+
+	sleep_on = config_get_int("noise", "sleep_timer", 1) != 0;
+	sleep_minutes = (int)config_get_int("noise", "sleep_minutes", SLEEP_MINUTES_DEFAULT);
+	if (sleep_minutes < 0 || sleep_minutes > 23 * 60 + 59) {
+		sleep_minutes = SLEEP_MINUTES_DEFAULT;
+	}
+	settingsrow_toggle_duration(page, "sleep_timer", sleep_toggle_cb, sleep_wheel_cb, &sleep_row);
+	settingsrow_duration_set_minutes(&sleep_row, sleep_minutes);
+	settingsrow_duration_expanded(&sleep_row, sleep_on);
+	apply_sleep_timer();
 
 	lv_obj_add_event_cb(noisepage_screen, loaded, LV_EVENT_SCREEN_LOADED, NULL);
 	lv_obj_add_event_cb(noisepage_screen, leaving, LV_EVENT_SCREEN_UNLOAD_START, NULL);

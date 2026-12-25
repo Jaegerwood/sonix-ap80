@@ -2170,6 +2170,7 @@ void power_notify_activity(void) {
 	g_last_button_activity_ms = lv_tick_get();
 	pthread_mutex_unlock(&g_lock);
 	sleeptimer_note_activity();
+	noise_playback_note_activity();
 }
 
 // On the UI thread: the press is taken now rather than at the timer's next
