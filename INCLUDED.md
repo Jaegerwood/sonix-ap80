@@ -2,10 +2,10 @@
 
 This firmware is [Sonix Player](https://github.com/Tartarus6/sonix-player) with
 everything [Fos4ity's AP80 Pro Max port](https://github.com/Fos4ity/sonix-ap80)
-adds, installed in the player in place of HiBy OS. None of the features below
-were made in this fork: they come from Sonix, from that port, and from the other
-Sonix forks it took them from. This fork adds the installation itself, see the
-[README](README.md).
+adds, installed in the player in place of HiBy OS. Nearly all of the features
+below come from Sonix, from that port, and from the other Sonix forks it took
+them from. This fork adds the installation itself, see the [README](README.md),
+and a few features listed under [Added in this build](#added-in-this-build).
 
 - What Sonix itself does: [FEATURES.md](FEATURES.md) (written for the SD card
   version; where it mentions the boot menu, HiBy OS or *Update Sonix*, the
@@ -15,6 +15,28 @@ Sonix forks it took them from. This fork adds the installation itself, see the
   compensation are there, and *Filters* has the ES9219's two filters, not four
   (since 2.0.8.11).
 - What the AP80 Pro Max port adds: below.
+
+## Added in this build
+
+Since 2.1.2.2, on top of the original port:
+
+- **Playlists from the card.** The import list no longer stops at 24 files.
+- **New firmware notice.** The player looks for a new version once a day and
+  tells you. *Settings > System > Check for updates automatically* switches it
+  off.
+- **Podcasts without a key.** *Search* and *Trending* use Apple's podcast
+  catalogue. If you have put a Podcast Index key on the card, they use that.
+- **More podcast episodes play.** Episodes behind a long chain of redirects no
+  longer fail to start.
+- **Tap the artist in Now Playing** to open them in your library.
+- **Play counts** next to each track in *Most played*.
+- **Album years** under the titles in lists, search and Cover Flow, and an
+  artist's or a genre's albums sorted by year.
+- **Noise generator** in *More*: white, pink or brown noise with the screen off.
+  Its sleep timer fades it out after an hour, or the time you choose.
+- **Stopwatch** in *More*. It keeps counting when you leave the page.
+
+Who they come from is in the [Credits](#credits).
 
 https://github.com/user-attachments/assets/0696cef4-4f2b-4466-b268-2802ee65116c
 
@@ -392,6 +414,37 @@ New in 2.1.1:
 The USB card sharing and filter name fixes come from the Jaegerwood fork of
 this port (see [Credits](#credits)). Your sign-ins, keys and settings are kept by the update.
 
+New in 2.1.2:
+
+- **SD card check.** *Settings > System > SD card* shows used and free space,
+  the file system and whether the card was removed safely. *Check card* finds
+  space lost after a power cut or a hard reset and frees it (music stops for
+  about a minute; the repair needs 20 % battery or the charger). Errors the
+  player cannot fix are left alone, with a hint to check the card on a computer.
+- **Level meter** on Now Playing: bars, two dials or a 10-band spectrum under
+  the cover. *Settings > Music > Player style > Level meter.*
+- **Bluetooth fixes.** A paired car system is reconnected by itself, a stalled
+  Bluetooth stream is restarted, and quick track changes over Bluetooth no
+  longer skip or cut off the start of the song.
+- **Fix: plugging in a USB cable could crash the player and damage the card.**
+  The player now asks *Share the card?* each time and never hands the card to
+  the computer while Sonix still uses it.
+- **Album covers online.** *Find tags online* also shows the cover from the
+  Cover Art Archive: *Apply* takes tags and cover, *Cover only* just the cover.
+  It is saved as `cover.jpg` in the album folder (an old one is kept as
+  `cover.old.jpg`).
+- **More lyrics.** The lyrics search also asks NetEase Cloud Music and YouTube
+  Music, shows where each result comes from, and lets you edit the title and
+  artist and search again.
+- **Power-off timer.** *Settings > Power > Power-off timer* switches the player
+  off after 15 minutes to 3 hours, even while music plays. Auto power-off when
+  idle has its own control-centre button.
+- **Top genres** in Listening statistics.
+
+The card check, level meter and spectrum come from Ribbon UI, and the
+Bluetooth fixes from the edlf and mr-f0xx Sonix forks (see [Credits](#credits)). Your
+sign-ins, keys and settings are kept by the update.
+
 ## Online services and your privacy
 
 Sonix works offline. Some features use the internet when you use them, and only
@@ -401,10 +454,13 @@ over Wi-Fi:
 |---|---|---|
 | Discover | [Deezer](https://www.deezer.com) public API (`api.deezer.com`), no account | the names of up to 8 of your most played artists, or the artist playing, to find similar artists; artist pictures are loaded from Deezer; only when you open Discover |
 | Find tags online | [MusicBrainz](https://musicbrainz.org) | the album and artist name you look up |
-| Download lyrics | [LRCLIB](https://lrclib.net) | the title and artist of the track |
-| YouTube Music, Tidal, Qobuz, Navidrome, Audiobookshelf, podcasts | the service you use | your searches and what you play there |
+| Download lyrics | [LRCLIB](https://lrclib.net), [NetEase Cloud Music](https://music.163.com) and YouTube Music | the title and artist of the track |
+| Album covers in Find tags online | [Cover Art Archive](https://coverartarchive.org) | the MusicBrainz ID of the album you look up |
+| YouTube Music, Tidal, Qobuz, Navidrome, Audiobookshelf | the service you use | your searches and what you play there |
+| Podcast Search and Trending | Apple (`itunes.apple.com`), or Podcast Index if you have put a key for it on the card | your search words and the country of the chart |
+| Playing and following podcasts | each podcast's own server | what you load and play |
 | Scrobbling | Last.fm or ListenBrainz, only if you sign in | what you listen to |
-| Updates | GitHub | a check for a new release of this repository |
+| Updates | GitHub | a check for a new release of this repository: when you ask, and once a day unless you switch it off |
 | Automatic time zone | ip-api.com / geojs.io | only the request (like any web request, it shows your IP address) |
 
 Listening statistics, ratings and your library stay on the card.
@@ -455,6 +511,16 @@ This fork stands on other people's work. Thank you.
 | Screen wakes when the power key goes down, Now Playing without the back arrow, star ratings with a by-rating order, screenshot keys only with the screen on (ideas; written anew here for Sonix) | [Compas player](https://github.com/Starnished66/compas-player) | Starnished66 and the Compas contributors | GPL v3 |
 | MP3 chapter count fix | Sonix Player pull request 114 | Ed Johnson-Williams | GPL v3 |
 | USB-C headphones keep the sound after Bluetooth disconnects | Sonix Player pull request 201 | prasenjit-mitra | GPL v3 |
+| SD card check and repair (FAT32 and exFAT lost space), level meter, dials and spectrum on Now Playing | [Ribbon UI](https://github.com/Drane22/Ribbon-UI) (Sonix fork) | Drane22 | GPL v3 |
+| Bluetooth: car reconnect, stalled stream recovery | [mr-f0xx/sonix-player-tempotec-v1](https://github.com/mr-f0xx/sonix-player-tempotec-v1) | mr-f0xx | GPL v3 |
+| Bluetooth: no skipped or cut-off songs on quick track changes | [edlf/sonix-player](https://github.com/edlf/sonix-player) | edlf | GPL v3 |
+| Album covers | [Cover Art Archive](https://coverartarchive.org) | the Internet Archive and MusicBrainz communities | covers from the service |
+| More downloaded lyrics | NetEase Cloud Music, YouTube Music | their services | data from the service |
+| Importing more than 24 playlists | Sonix Player [pull request 214](https://github.com/Tartarus6/sonix-player/pull/214) | BrickSigma (Mohamed Junaid Chaudhry) | GPL v3 |
+| Album years and sorting by year | Sonix Player [pull request 230](https://github.com/Tartarus6/sonix-player/pull/230) | itiar (Frank) | GPL v3 |
+| Noise generator (the sleep timer was added here) | Sonix Player [pull request 222](https://github.com/Tartarus6/sonix-player/pull/222) | edjw (Ed Johnson-Williams) | GPL v3 |
+| Podcast search without a key, longer redirects, tap the artist, play counts in Most played, stopwatch (partly ideas, written anew here) | [josephmalam/sonix-visualiser](https://github.com/josephmalam/sonix-visualiser) | josephmalam | GPL v3 |
+| Podcast catalogue | Apple's public podcast search and charts | Apple | data from the service, no code |
 | Fonts | Inter, Lexend, Nunito, Noto Sans, Source Sans 3, Atkinson Hyperlegible, Comfortaa, JetBrains Mono, Merriweather, Oswald, Quicksand, Space Grotesk, Doto; Open Sans (Mosaic font) | their designers | SIL OFL 1.1; Open Sans: Apache 2.0 (licence file next to each font) |
 
 The Rockbox effects were rewritten from fixed point to floating point to fit Sonix's

@@ -64,7 +64,7 @@ one job, and delete afterwards:
 | `ap80max.upt` | installing or updating Sonix from the card | install, or *Update firmware > From SD card* | delete |
 | `sonix-extras/` | icon packs and extra fonts | once, and again after a factory reset | delete |
 | `hiby-firmware.upt` | Qobuz and Tidal set-up without Wi-Fi | once, and again after a factory reset | delete, or leave it: it is used only when the set-up is missing |
-| `streaming-keys.ini` | your own keys for Last.fm, podcast search, YouTube Music sign-in | once, and again after a factory reset | delete, keep a copy on your computer |
+| `streaming-keys.ini` | your own keys for Last.fm and YouTube Music sign-in (and Podcast Index, if you want it for podcast search) | once, and again after a factory reset | delete, keep a copy on your computer |
 | your music, audiobooks, playlists | listening | always | |
 | `.local/` (hidden) | Sonix's library database, caches and log, made by Sonix | always | leave it |
 | `ap80max.upt` + empty `restore-firmware.txt` | going back to HiBy OS when Sonix will not start | only then | |
@@ -85,11 +85,12 @@ the player shows up as a drive on a computer over USB.
 
 | service | what it needs |
 |---|---|
-| Internet radio, YouTube Music (no account) | Wi-Fi only |
+| Internet radio, podcasts, YouTube Music (no account) | Wi-Fi only |
 | ListenBrainz | your ListenBrainz token, typed in on the player |
 | Qobuz, Tidal | *Set up Qobuz & Tidal* once (below), and a subscription |
 | Last.fm | your own API keys, then sign in with the QR code on the player |
-| Podcast search, YouTube Music sign-in | your own keys in `streaming-keys.ini` |
+| YouTube Music sign-in | your own keys in `streaming-keys.ini` |
+| Podcast search through Podcast Index instead of Apple | optional: your own keys in `streaming-keys.ini` |
 
 **Qobuz and Tidal.** They only talk to registered apps, and the registered app
 on this player is HiBy's own player program, which Sonix replaces. So Sonix
@@ -174,6 +175,11 @@ the extras included: put the `sonix-extras` folder on a card again afterwards. A
 in the player for this. *From SD card* flashes an `ap80max.upt` you put on the
 card yourself. Updates keep your settings, sign-ins, the extras and your
 streaming files.
+
+Since 2.1.2.2 the player also looks for a new version by itself, once a day while
+the screen is on and Wi-Fi is connected, and tells you when there is one. *Later*
+hides that version. The switch is *Settings > System > Check for updates
+automatically*.
 
 New versions of the [original port](https://github.com/Fos4ity/sonix-ap80) come
 by themselves: once a day a job here looks for a new release there (for example
@@ -276,6 +282,17 @@ version they are built on (2.0.8) plus a fourth number.
   USB-C headphones keep the sound when Bluetooth headphones disconnect. 2.1.1
   also took two fixes from this build: USB sharing for a card put in after
   start-up, and the datasheet filter names.
+- **2.1.2.1**: the original port's 2.1.2: the SD card check, a level meter on
+  Now Playing, Bluetooth fixes, album covers online, more lyrics sources, and
+  the power-off timer.
+- **2.1.2.2**: new features of this build's own choosing, on top of 2.1.2: any
+  number of playlists imported from the card, a notice when new firmware is out,
+  podcast *Search* and *Trending* without a key, podcast episodes behind long
+  redirects, tap the artist in Now Playing, play counts in *Most played*, album
+  years and sorting by year, a noise generator with a sleep timer, and a
+  stopwatch. Details in
+  [INCLUDED.md](INCLUDED.md#added-in-this-build). Podcast searches now go to
+  Apple unless you have put a Podcast Index key on the card.
 
 The original port's own versions, and what each one brought, are listed in
 [INCLUDED.md](INCLUDED.md#changes-in-each-version-of-the-original-port).
