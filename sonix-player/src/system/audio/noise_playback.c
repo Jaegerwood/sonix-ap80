@@ -17,15 +17,20 @@
 #include "src/system/remote/airplay.h"
 #include "src/system/streaming/radio.h"
 
-// Nothing here has to be prompt, so the buffer is long and the thread wakes
-// seldom: it plays for hours with the screen off.
-#define CHUNK_MS 40
+// The metronome's sizes, which this output is known to take. A longer buffer
+// written in bigger pieces (300 ms and 40 ms) would wake the thread less, but
+// since a yielding source writes without blocking it ended in an output error
+// on the AP80 Pro Max.
+#define CHUNK_MS 10
 #define CHUNK (NOISE_PCM_RATE * CHUNK_MS / 1000)
-#define BUFFER_MS 300
-// How long an output that takes nothing is put up with: headphones changing
-// over refuse a write or two.
-#define STALL_MS 3000
-#define RETRY_MS 50
+#define BUFFER_MS 46
+// An output that takes nothing: headphones changing over refuse a write or
+// two. After STALL_WRITES of them in a row it is closed and opened again, and
+// after OPEN_TRIES openings without a sound it is an error to show.
+#define STALL_WRITES 10
+#define RETRY_MS 20
+#define OPEN_TRIES 4
+#define REOPEN_MS 200
 // How long the sleep timer takes to bring the sound down before it stops.
 #define FADE_MS 30000
 
@@ -79,6 +84,25 @@ static void fade_out(int16_t *pcm, uint64_t left_us) {
 	}
 }
 
+static bool still_wanted(void) { return noise_playback_status() == NOISE_ACTIVE && !audio_external_wanted(); }
+
+// `*openings` counts the tries since the output last took anything.
+static bool open_output(int *openings) {
+	while (*openings < OPEN_TRIES && noise_playback_status() == NOISE_ACTIVE) {
+		if ((*openings)++ > 0) {
+			usleep(REOPEN_MS * 1000);
+		}
+		if (output_busy()) {
+			break; // something started meanwhile: it has the output
+		}
+		if (audio_external_begin_yielding(NOISE_PCM_RATE, 2, 16, BUFFER_MS)) {
+			return true;
+		}
+		fprintf(stderr, "noise: could not open audio output (try %d)\n", *openings);
+	}
+	return false;
+}
+
 static void *play_noise(void *unused) {
 	(void)unused;
 	if (output_busy()) {
@@ -89,9 +113,9 @@ static void *play_noise(void *unused) {
 		finish(NOISE_IDLE);
 		return NULL;
 	}
-	if (!audio_external_begin_yielding(NOISE_PCM_RATE, 2, 16, BUFFER_MS)) {
-		fprintf(stderr, "noise: could not open audio output\n");
-		finish(NOISE_OUTPUT_ERROR);
+	int openings = 0;
+	if (!open_output(&openings)) {
+		finish(output_busy() ? NOISE_OUTPUT_BUSY : NOISE_OUTPUT_ERROR);
 		return NULL;
 	}
 	thread_be_realtime("noise", 10);
@@ -101,10 +125,10 @@ static void *play_noise(void *unused) {
 	uint64_t deadline = now_us();
 	noise_pcm_init(&noise, selected_colour, (uint32_t)deadline);
 	noise_status_t result = NOISE_IDLE;
-	int stalled_ms = 0;
+	int stalled = 0;
 	uint64_t sleep_at = 0; // 0: no timer
 	atomic_store(&timer_restart, true);
-	while (noise_playback_status() == NOISE_ACTIVE && !audio_external_wanted()) {
+	while (still_wanted()) {
 		if (atomic_exchange(&timer_restart, false)) {
 			int minutes = atomic_load(&timer_minutes);
 			sleep_at = minutes > 0 ? now_us() + (uint64_t)minutes * 60000000u : 0;
@@ -122,21 +146,30 @@ static void *play_noise(void *unused) {
 		}
 		swvolume_apply_s16(pcm, CHUNK * 2);
 		uint64_t before = now_us();
-		if (audio_external_write(pcm, CHUNK) != CHUNK) {
-			if (audio_external_wanted() || noise_playback_status() != NOISE_ACTIVE) {
+		int written = audio_external_write(pcm, CHUNK);
+		if (written != CHUNK) {
+			if (!still_wanted()) {
 				break;
 			}
-			stalled_ms += RETRY_MS;
-			if (stalled_ms >= STALL_MS) {
-				fprintf(stderr, "noise: could not write audio\n");
-				result = NOISE_OUTPUT_ERROR;
-				break;
+			if (++stalled >= STALL_WRITES) {
+				fprintf(stderr, "noise: the output takes nothing (%d of %d frames); opening it again\n", written, CHUNK);
+				audio_external_end();
+				if (openings == 0) {
+					openings = 1; // wait before opening: whoever asked for the output gets it first
+				}
+				if (!open_output(&openings)) {
+					result = output_busy() ? NOISE_IDLE : NOISE_OUTPUT_ERROR;
+					break;
+				}
+				stalled = 0;
+			} else {
+				usleep(RETRY_MS * 1000);
 			}
-			usleep(RETRY_MS * 1000);
 			deadline = now_us() + BUFFER_MS * 1000u;
 			continue;
 		}
-		stalled_ms = 0;
+		stalled = 0;
+		openings = 0;
 		// ALSA normally paces the generator. Cap the lead if it doesn't
 		// (for example, when running with an ALSA null output).
 		uint64_t after = now_us();
