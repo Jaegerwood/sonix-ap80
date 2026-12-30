@@ -293,6 +293,11 @@ version they are built on (2.0.8) plus a fourth number.
   stopwatch. Details in
   [INCLUDED.md](INCLUDED.md#added-in-this-build). Podcast searches now go to
   Apple unless you have put a Podcast Index key on the card.
+- **2.1.3.1**: the original port's 2.1.3: YouTube Music that plays more
+  reliably, a volume to start with, a clock screensaver, single tracks, folders
+  as playlists, and an optional power sound. It also fixes the noise generator,
+  which could not play on the AP80 Pro Max in 2.1.2.2 (*Couldn't play noise*):
+  the player's audio driver refused the buffer size it asked for.
 
 The original port's own versions, and what each one brought, are listed in
 [INCLUDED.md](INCLUDED.md#changes-in-each-version-of-the-original-port).
