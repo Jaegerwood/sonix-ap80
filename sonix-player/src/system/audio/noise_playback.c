@@ -18,9 +18,8 @@
 #include "src/system/streaming/radio.h"
 
 // The metronome's sizes, which this output is known to take. A longer buffer
-// written in bigger pieces (300 ms and 40 ms) would wake the thread less, but
-// since a yielding source writes without blocking it ended in an output error
-// on the AP80 Pro Max.
+// would wake the thread less, but the AP80 Pro Max's driver refuses 300 ms at
+// 44.1 kHz ("Cannot apply HW parameters: Invalid argument"), and nothing plays.
 #define CHUNK_MS 10
 #define CHUNK (NOISE_PCM_RATE * CHUNK_MS / 1000)
 #define BUFFER_MS 46
