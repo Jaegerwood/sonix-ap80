@@ -15,6 +15,7 @@
 #include "src/gui/shell/theme.h"
 #include "src/system/bluetooth/btlog.h"
 #include "src/system/device/adb.h"
+#include "src/system/device/ota.h"
 #include "src/system/core/lang.h"
 #include "src/system/library/library.h"
 #include "src/system/core/logging.h"
@@ -32,6 +33,9 @@ static lv_obj_t *bt_log_switch;
 static lv_obj_t *bt_log_name_label;
 static lv_obj_t *bt_log_path_label;
 static lv_obj_t *fps_switch;
+#ifdef SONIX_INTERNAL
+static lv_obj_t *test_builds_switch;
+#endif
 static lv_timer_t *adb_poll_timer;
 
 // Turning ADB on or off happens on its own thread and takes a second or two:
@@ -250,8 +254,21 @@ static void fps_toggled_cb(lv_event_t *e) {
 	fpsmeter_set_enabled(lv_obj_has_state(fps_switch, LV_STATE_CHECKED));
 }
 
+#ifdef SONIX_INTERNAL
+static void test_builds_toggled_cb(lv_event_t *e) {
+	(void)e;
+	ota_set_test_builds(lv_obj_has_state(test_builds_switch, LV_STATE_CHECKED));
+}
+#endif
+
 static void devoptions_off_cb(lv_event_t *e) {
 	(void)e;
+#ifdef SONIX_INTERNAL
+	// Not left on behind a page that is no longer there: test builds would go
+	// on being offered with no switch to stop them.
+	ota_set_test_builds(false);
+	lv_obj_remove_state(test_builds_switch, LV_STATE_CHECKED);
+#endif
 	config_set_int("system", "devoptions_unlocked", 0);
 	config_save();
 	settings_refresh_devoptions();
@@ -263,6 +280,16 @@ void devoptions_init(gui_config_t *cfg) {
 	lv_obj_t *container = settingsrow_page(devoptions_screen, cfg, "developer_options");
 
 	settingsrow_action(container, "devoptions_turn_off", devoptions_off_cb, NULL);
+
+#ifdef SONIX_INTERNAL
+	// Update firmware > Via internet, and the daily check, offer the
+	// pre-releases of this build's GitHub page too.
+	settingsrow_toggle(container, "devoptions_test_builds", &test_builds_switch, test_builds_toggled_cb);
+	if (ota_test_builds()) {
+		lv_obj_add_state(test_builds_switch, LV_STATE_CHECKED);
+	}
+	add_note(container, "devoptions_test_builds_note");
+#endif
 
 	settingsrow_toggle(container, "devoptions_adb", &adb_switch, adb_toggled_cb);
 

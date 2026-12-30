@@ -181,6 +181,13 @@ the screen is on and Wi-Fi is connected, and tells you when there is one. *Later
 hides that version. The switch is *Settings > System > Check for updates
 automatically*.
 
+Unfinished versions are published now and then as pre-releases. The player only
+offers them with *Offer test builds* on in Developer options (see
+[below](#if-something-goes-wrong) for how to show those). They may have faults.
+Switching it off stops new test builds from being offered; the one installed
+stays until a higher public version comes out, or until you flash a public
+`ap80max.upt` with *From SD card*.
+
 New versions of the [original port](https://github.com/Fos4ity/sonix-ap80) come
 by themselves: once a day a job here looks for a new release there (for example
 `ap80-v2.0.9`), builds it and publishes it as `v2.0.9.1`.
@@ -197,8 +204,9 @@ it happens by itself).
 ## If something goes wrong
 
 - **Sonix misbehaves:** turn on its log and send it with your report. The log is
-  off by default: in *Settings > System* tap *Build number* five times to turn
-  on Developer options, then switch on *Log to microSD* there. It is written to
+  off by default: in *Settings > System > About* tap *Build number* five times
+  to show *Developer options* at the end of *Settings*, then switch on *Log to
+  microSD* there. It is written to
   `.local/sonix_player.log` on the card (a hidden folder) and overwritten at
   every start, so copy it right after the problem happens. Sonix does not write
   your streaming keys to it.

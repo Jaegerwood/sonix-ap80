@@ -11,7 +11,8 @@
 // The repository is "ota-repo" in system-info.json, "owner/name";
 // Jepl4r/sonix-player when the file does not say.
 //
-// A release counts when it is neither a draft nor a pre-release, its tag reads
+// A release counts when it is neither a draft nor a pre-release (pre-releases
+// count with ota_set_test_builds() on), its tag reads
 // as a version above OS_version in system-info.json ("1.0.2", "v1.0.2"), and
 // one of its assets is named "<update_stem>.upt" in any case. The highest such
 // tag wins.
@@ -51,6 +52,11 @@ typedef struct {
 	char url[512];		// browser_download_url of the asset
 	char sha256[65];	// from the asset's "digest", "" when GitHub gives none
 } ota_release_t;
+
+// Test builds: whether pre-releases are offered as well. Off by default; the
+// switch is in Developer options.
+bool ota_test_builds(void);
+void ota_set_test_builds(bool on);
 
 // Starts looking for a release. False when a check or a download is already
 // running.

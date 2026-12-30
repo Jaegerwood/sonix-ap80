@@ -21,12 +21,19 @@ on:
         description: "Publish as a release (tag v<version>)"
         type: boolean
         default: false
+      test_release:
+        description: "Publish as a test build (pre-release): only players with Developer options > Offer test builds see it"
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       version:
         type: string
         required: true
       release:
+        type: boolean
+        default: false
+      test_release:
         type: boolean
         default: false
       ref:
@@ -136,9 +143,10 @@ jobs:
             out/sonix-ap80-extras.zip
 
       - name: Release
-        if: github.ref_type == 'tag' || inputs.release
+        if: github.ref_type == 'tag' || inputs.release || inputs.test_release
         env:
           GH_TOKEN: ${{ github.token }}
+          TEST: ${{ inputs.test_release && !inputs.release }}
         run: |
           tag="v${{ steps.v.outputs.version }}"
           cat > notes.md << EOF
@@ -155,9 +163,25 @@ jobs:
           *Settings > System > Update firmware > From SD card*. If Sonix cannot start, also put
           an empty file \`restore-firmware.txt\` on the card and switch the player on.
           EOF
-          if gh release view "$tag" >/dev/null 2>&1; then
+          [ "$TEST" = true ] || TEST=false # empty for a tag push
+          title="Sonix internal $tag"
+          kind=()
+          if [ "$TEST" = true ]; then
+            title="Sonix test build $tag"
+            kind=(--prerelease)
+            { printf '**Test build.** It is unfinished and may have faults. For everyday use take the [latest release](https://github.com/%s/releases/latest).\n\n' "$GITHUB_REPOSITORY"
+              cat notes.md; } > test-notes.md
+            mv test-notes.md notes.md
+          fi
+          if was="$(gh release view "$tag" --json isPrerelease --jq .isPrerelease 2>/dev/null)"; then
+            # A test build must never replace the files of a public release, nor
+            # a public one end up hidden behind a pre-release.
+            if [ "$was" != "$TEST" ]; then
+              echo "::error::$tag is already there as the other kind of release; use another version"
+              exit 1
+            fi
             gh release upload "$tag" out/ap80max.upt out/sonix-ap80-extras.zip --clobber
           else
             gh release create "$tag" out/ap80max.upt out/sonix-ap80-extras.zip \
-              --title "Sonix internal $tag" --notes-file notes.md --target "$(git rev-parse HEAD)"
+              "${kind[@]}" --title "$title" --notes-file notes.md --target "$(git rev-parse HEAD)"
           fi

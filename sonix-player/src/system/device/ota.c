@@ -57,6 +57,7 @@ static char stem[64];
 // sonix-update.zip for sonixpkg_install(). Never a .upt.
 static bool package_mode;
 static char asset_name[96];
+static bool test_builds; // pre-releases count too
 static char download_path[600];
 
 static unsigned char chunk[64 * 1024];
@@ -243,7 +244,10 @@ static ota_result_t pick_release(const json_doc_t *doc) {
 	int count = json_len(doc, root);
 	for (int i = 0; i < count; i++) {
 		int rel = json_at(doc, root, i);
-		if (json_obj_bool(doc, rel, "draft", true) || json_obj_bool(doc, rel, "prerelease", true)) {
+		if (json_obj_bool(doc, rel, "draft", true)) {
+			continue;
+		}
+		if (!test_builds && json_obj_bool(doc, rel, "prerelease", true)) {
 			continue;
 		}
 		char tag[32];
@@ -375,12 +379,20 @@ static void *check_thread(void *unused) {
 	return NULL;
 }
 
+bool ota_test_builds(void) { return config_get_bool("update", "test_builds", false); }
+
+void ota_set_test_builds(bool on) {
+	config_set_bool("update", "test_builds", on);
+	config_save();
+}
+
 bool ota_check_start(void) {
 	if (!begin(OTA_CHECKING)) {
 		return false;
 	}
 	release_valid = false;
 
+	test_builds = ota_test_builds();
 	package_mode = sonixpkg_active();
 	if (package_mode) {
 		const char *r = config_get("update", "repo", "");
